@@ -334,6 +334,23 @@ object YouTubeMusicEngine {
         return merged
     }
 
+    fun loadFeedPage(
+        moodLabel: String,
+        continuationToken: String? = null,
+        queryIndex: Int = 0,
+        limit: Int = 40,
+        onResult: (MusicPage) -> Unit
+    ) {
+        loadFeedPage(
+            moodLabel = moodLabel,
+            continuationToken = continuationToken,
+            queryIndex = queryIndex,
+            limit = limit,
+            extraSeedQueries = emptyList(),
+            onResult = onResult
+        )
+    }
+
     /**
      * Infinite feed pagination:
      * 1) Follows YouTube InnerTube continuation tokens for deep scrolling inside the current mood query.
@@ -342,10 +359,10 @@ object YouTubeMusicEngine {
      */
     fun loadFeedPage(
         moodLabel: String,
-        continuationToken: String? = null,
-        queryIndex: Int = 0,
-        limit: Int = 40,
-        extraSeedQueries: List<String> = emptyList(),
+        continuationToken: String?,
+        queryIndex: Int,
+        limit: Int,
+        extraSeedQueries: List<String>,
         onResult: (MusicPage) -> Unit
     ) {
         val queries = buildFeedQueryPool(moodLabel, extraSeedQueries)
