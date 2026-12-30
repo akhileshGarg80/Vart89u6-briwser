@@ -6099,7 +6099,7 @@ class MainActivity : AppCompatActivity() {
                             this@MainActivity, Manifest.permission.POST_NOTIFICATIONS
                         ) == PackageManager.PERMISSION_GRANTED
                     } else true
-                    val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                    val pm = getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
                     val batt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                         pm.isIgnoringBatteryOptimizations(packageName)
                     } else true
@@ -6134,7 +6134,7 @@ class MainActivity : AppCompatActivity() {
                                 return@runOnUiThread
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                                val pm = getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
                                 if (!pm.isIgnoringBatteryOptimizations(packageName)) {
                                     val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                                         data = Uri.parse("package:$packageName")
