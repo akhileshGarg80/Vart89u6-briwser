@@ -1400,7 +1400,8 @@ object InstaStoryMusicUi {
         initialStartMs: Int,
         initialLengthMs: Int,
         onApply: (startMs: Int, lengthMs: Int) -> Unit,
-        onDelete: () -> Unit
+        onDelete: () -> Unit,
+        onDismiss: (() -> Unit)? = null
     ) {
         val safeTotal = max(15_000, totalDurationMs)
         var selectedStartMs = initialStartMs.coerceIn(0, max(0, safeTotal - 1000))
@@ -1680,6 +1681,7 @@ object InstaStoryMusicUi {
 
         dialog.setOnDismissListener {
             mainHandler.removeCallbacks(tickRunnable)
+            onDismiss?.invoke()
         }
 
         // Jump right to selected start and begin looping

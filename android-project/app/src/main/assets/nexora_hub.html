@@ -1592,7 +1592,9 @@ const APP_ICONS = {
   calc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3.5"/><path d="M8 7.5h8"/><circle cx="8.8" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="15.2" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.8" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="15.8" r=".95" fill="currentColor" stroke="none"/><path d="M14.4 15.8h1.8"/></svg>`,
   github: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>`,
   vedit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M8 5v14M16 5v14"/><path d="m10.8 9.6 4 2.4-4 2.4V9.6Z" fill="currentColor" stroke="none"/></svg>`,
-  painting: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.2A3.8 3.8 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>`
+  painting: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.2A3.8 3.8 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  alarm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.6"/><path d="M5 3 2.5 5.5M19 3l2.5 2.5M6.5 19.5 5 21M17.5 19.5 19 21"/></svg>`,
+  reminder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M21 5.5c.7.9 1 2 1 3.2M3 5.5C2.3 6.4 2 7.5 2 8.7"/></svg>`
 };
 const APPS = [
   {id:'ludo',name:'Royal Ludo',short:'Board',cat:'games',ico:'🎲',fg:'#fca5a5',bg:'rgba(248,113,113,.14)',bd:'rgba(248,113,113,.22)',g:'#ef4444,#f59e0b',sub:'Offline · Full Screen · 2-4P',full:true},
@@ -1601,6 +1603,8 @@ const APPS = [
   {id:'cyberdrift',name:'Cyber Drift',short:'Racer',cat:'games',ico:'🏎️',fg:'#7dd3fc',bg:'rgba(56,189,248,.13)',bd:'rgba(56,189,248,.22)',g:'#06b6d4,#ec4899',sub:'3D Neon Highway · Overdrive',full:true},
   {id:'coin',name:'Head / Tail',short:'Coin Toss',cat:'games',ico:'🪙',fg:'#fde047',bg:'rgba(234,179,8,.13)',bd:'rgba(234,179,8,.22)',g:'#f59e0b,#b45309',sub:'3D Coin Toss · True Random',full:true},
   {id:'kids',name:'Kids World',short:'Learn',cat:'kids',ico:'🧸',fg:'#f9a8d4',bg:'rgba(244,114,182,.13)',bd:'rgba(244,114,182,.22)',g:'#ec4899,#8b5cf6',sub:'ABC · 123 · हिंदी · Shapes',full:true},
+  {id:'alarm',name:'Smart Alarm',short:'YT Music',cat:'core',ico:'⏰',fg:'#c4b5fd',bg:'rgba(139,92,246,.18)',bd:'rgba(167,139,250,.32)',g:'#6366f1,#ec4899',sub:'YT Music Trim · Offline · Lock-Screen',full:true},
+  {id:'reminder',name:'Voice Reminder',short:'Speak Note',cat:'core',ico:'🔔',fg:'#6ee7b7',bg:'rgba(16,185,129,.16)',bd:'rgba(52,211,153,.30)',g:'#06b6d4,#10b981',sub:'5s Tune · Voice Speak · 1m Repeat',full:true},
   {id:'painting',name:'Painting',short:'Draw & Fill',cat:'core',ico:'🎨',fg:'#f9a8d4',bg:'rgba(236,72,153,.16)',bd:'rgba(244,114,182,.28)',g:'#ec4899,#f97316',sub:'Full Screen · Pen · Fill · Eraser',full:true},
   {id:'vedit',name:'Video Editor',short:'Cut & Mix',cat:'core',ico:'🎬',fg:'#c4b5fd',bg:'rgba(139,92,246,.22)',bd:'rgba(167,139,250,.36)',g:'#7c3aed,#06b6d4',sub:'Trim · Cut · PiP · Music',full:true},
   {id:'applock',name:'App Lock',short:'Vault',cat:'core',ico:'🛡️',fg:'#6ee7b7',bg:'rgba(52,211,153,.13)',bd:'rgba(52,211,153,.22)',g:'#10b981,#06b6d4',sub:'Lock Instagram · WhatsApp · Apps',full:true},
@@ -13669,6 +13673,1005 @@ HANDLERS.applock = (root)=>{
     if(simOverlay){ simOverlay.remove(); simOverlay = null; }
   });
 };
+
+/* =========================================================================
+   SMART ALARM & VOICE REMINDER (Offline-First · Native Bridge + Web Preview)
+   ========================================================================= */
+(function(){
+  const STYLE_ID = 'omnix-ar-styles-v1';
+  function ensureArStyles(){
+    if(document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+      .ar-shell{position:relative;display:flex;flex-direction:column;height:100%;min-height:100vh;width:100%;background:radial-gradient(circle at 18% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(circle at 90% 10%,rgba(236,72,153,.16),transparent 40%),#070914;color:#f8fafc;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;}
+      .ar-shell.rem-theme{background:radial-gradient(circle at 15% 0%,rgba(6,182,212,.22),transparent 42%),radial-gradient(circle at 90% 10%,rgba(16,185,129,.18),transparent 42%),#050f16;}
+      .ar-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;flex-shrink:0;z-index:2;}
+      .ar-icon-btn{width:40px;height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f8fafc;display:grid;place-items:center;font-size:18px;cursor:pointer;backdrop-filter:blur(10px);transition:.15s transform,.15s background;}
+      .ar-icon-btn:active{transform:scale(.92);background:rgba(255,255,255,.14);}
+      .ar-title-grp{text-align:center;flex:1;padding:0 8px;}
+      .ar-title-grp h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;}
+      .ar-title-grp p{margin:2px 0 0;font-size:11px;color:rgba(226,232,240,.66);}
+      .ar-scroll{flex:1;overflow-y:auto;padding:6px 14px 104px;-webkit-overflow-scrolling:touch;}
+      .ar-hero{position:relative;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.38);margin-bottom:14px;overflow:hidden;}
+      .ar-hero::after{content:'';position:absolute;inset:auto -20% -60% -20%;height:140px;background:radial-gradient(ellipse,rgba(139,92,246,.35),transparent 70%);pointer-events:none;}
+      .ar-shell.rem-theme .ar-hero::after{background:radial-gradient(ellipse,rgba(16,185,129,.32),transparent 70%);}
+      .ar-hero-clock{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;}
+      .ar-hero-clock span{font-size:16px;font-weight:700;color:rgba(226,232,240,.65);margin-left:6px;letter-spacing:.08em;}
+      .ar-hero-sub{margin-top:8px;font-size:12.5px;font-weight:600;color:#c4b5fd;display:flex;align-items:center;gap:6px;}
+      .ar-shell.rem-theme .ar-hero-sub{color:#6ee7b7;}
+      .ar-shield{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:11px 13px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.30);margin-bottom:14px;font-size:12px;}
+      .ar-shield.ok{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.30);}
+      .ar-shield-btn{border:none;border-radius:12px;padding:7px 12px;font-size:11.5px;font-weight:800;background:#f59e0b;color:#111827;cursor:pointer;white-space:nowrap;}
+      .ar-shield.ok .ar-shield-btn{background:rgba(16,185,129,.22);color:#6ee7b7;}
+      .ar-card{position:relative;border-radius:22px;padding:14px 15px;margin-bottom:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(12px);transition:.18s opacity,.18s transform,.18s border-color;}
+      .ar-card.off{opacity:.52;}
+      .ar-card:active{transform:scale(.99);}
+      .ar-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+      .ar-card-time{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.05;font-variant-numeric:tabular-nums;}
+      .ar-card-time small{font-size:13px;font-weight:700;color:rgba(226,232,240,.65);margin-left:5px;letter-spacing:.05em;}
+      .ar-card-label{margin-top:4px;font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+      .ar-note-text{margin-top:7px;font-size:15px;font-weight:700;color:#f8fafc;line-height:1.35;background:rgba(6,182,212,.09);border:1px solid rgba(6,182,212,.22);border-radius:14px;padding:9px 11px;}
+      .ar-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center;}
+      .ar-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);color:rgba(226,232,240,.85);}
+      .ar-badge.yt{background:rgba(236,72,153,.16);border-color:rgba(236,72,153,.35);color:#fbcfe8;}
+      .ar-badge.rem{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.32);color:#a7f3d0;}
+      .ar-card-actions{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07);}
+      .ar-mini-btn{border:none;border-radius:11px;padding:6px 10px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.08);color:#e2e8f0;cursor:pointer;}
+      .ar-mini-btn.danger{color:#fca5a5;background:rgba(239,68,68,.12);}
+      .ar-sw{width:48px;height:28px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;border:none;cursor:pointer;flex-shrink:0;transition:.2s background;}
+      .ar-sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s transform;box-shadow:0 2px 6px rgba(0,0,0,.35);}
+      .ar-sw.on{background:linear-gradient(135deg,#8b5cf6,#ec4899);}
+      .ar-shell.rem-theme .ar-sw.on{background:linear-gradient(135deg,#06b6d4,#10b981);}
+      .ar-sw.on::after{transform:translateX(20px);}
+      .ar-fab{position:fixed;right:18px;bottom:22px;z-index:20;display:flex;align-items:center;gap:8px;border:none;border-radius:99px;padding:14px 22px;font-size:14.5px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#6366f1,#ec4899);box-shadow:0 12px 30px rgba(139,92,246,.45);transition:.15s transform;}
+      .ar-shell.rem-theme .ar-fab{background:linear-gradient(135deg,#06b6d4,#10b981);box-shadow:0 12px 30px rgba(16,185,129,.42);}
+      .ar-fab:active{transform:scale(.94);}
+      .ar-empty{text-align:center;padding:42px 20px;color:rgba(226,232,240,.6);}
+      .ar-empty .big{font-size:48px;margin-bottom:10px;}
+      .ar-modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(8px);z-index:120;display:flex;align-items:flex-end;justify-content:center;animation:arFade .18s ease;}
+      @keyframes arFade{from{opacity:0}to{opacity:1}}
+      .ar-sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;background:linear-gradient(180deg,#12172e 0%,#090d1c 100%);border-top:1px solid rgba(255,255,255,.16);padding:12px 16px 26px;box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:arUp .22s cubic-bezier(.22,1,.36,1);}
+      .ar-sheet.rem{background:linear-gradient(180deg,#0c222e 0%,#07131a 100%);}
+      @keyframes arUp{from{transform:translateY(38px);opacity:.4}to{transform:none;opacity:1}}
+      .ar-handle{width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 12px;}
+      .ar-sheet-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+      .ar-sheet-hdr h4{margin:0;font-size:17px;font-weight:800;}
+      .ar-save-btn{border:none;border-radius:14px;padding:9px 18px;font-size:13.5px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#6366f1,#ec4899);}
+      .ar-sheet.rem .ar-save-btn{background:linear-gradient(135deg,#06b6d4,#10b981);}
+      .ar-cancel-btn{border:none;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;color:rgba(226,232,240,.75);background:rgba(255,255,255,.07);cursor:pointer;}
+      /* Scroll-wheel drum time picker */
+      .ar-wheel-wrap{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:162px;margin:8px 0 6px;border-radius:22px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);overflow:hidden;padding:0 16px;}
+      .ar-wheel-bar{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);height:46px;border-radius:14px;background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.40);pointer-events:none;}
+      .ar-sheet.rem .ar-wheel-bar{background:rgba(6,182,212,.16);border-color:rgba(52,211,153,.42);}
+      .ar-wheel{position:relative;z-index:2;width:78px;height:162px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+      .ar-wheel::-webkit-scrollbar{display:none;}
+      .ar-wheel-pad{height:58px;}
+      .ar-wheel-item{height:46px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;scroll-snap-align:center;color:rgba(226,232,240,.34);transition:.14s color,.14s transform;font-variant-numeric:tabular-nums;cursor:pointer;}
+      .ar-wheel-item.sel{color:#fff;transform:scale(1.08);}
+      .ar-wheel.ampm .ar-wheel-item{font-size:19px;}
+      .ar-wheel-colon{position:relative;z-index:2;font-size:28px;font-weight:800;color:rgba(255,255,255,.6);}
+      .ar-eta{text-align:center;font-size:12px;font-weight:700;color:#c4b5fd;margin-bottom:8px;}
+      .ar-sheet.rem .ar-eta{color:#6ee7b7;}
+      .ar-nudge-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+      .ar-chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:12px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
+      .ar-chip.on{background:linear-gradient(135deg,rgba(139,92,246,.36),rgba(236,72,153,.30));border-color:rgba(196,181,253,.65);color:#fff;}
+      .ar-sheet.rem .ar-chip.on{background:linear-gradient(135deg,rgba(6,182,212,.34),rgba(16,185,129,.30));border-color:rgba(110,231,183,.65);color:#fff;}
+      .ar-sec{margin-bottom:14px;}
+      .ar-sec-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(203,213,225,.66);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
+      .ar-input,.ar-textarea{width:100%;box-sizing:border-box;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);color:#fff;padding:12px 14px;font-size:14.5px;font-family:inherit;outline:none;}
+      .ar-input:focus,.ar-textarea:focus{border-color:#8b5cf6;background:rgba(255,255,255,.09);}
+      .ar-sheet.rem .ar-textarea:focus{border-color:#06b6d4;}
+      .ar-days{display:flex;gap:6px;justify-content:space-between;}
+      .ar-day{flex:1;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(226,232,240,.72);font-size:12px;font-weight:800;cursor:pointer;}
+      .ar-day.on{background:linear-gradient(135deg,#6366f1,#ec4899);border-color:transparent;color:#fff;}
+      .ar-seg{display:flex;gap:8px;}
+      .ar-seg button{flex:1;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 8px;background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;}
+      .ar-seg button.on{background:linear-gradient(135deg,rgba(99,102,241,.4),rgba(236,72,153,.35));border-color:#c4b5fd;color:#fff;}
+      .ar-sheet.rem .ar-seg button.on{background:linear-gradient(135deg,rgba(6,182,212,.38),rgba(16,185,129,.35));border-color:#6ee7b7;color:#fff;}
+      .ar-yt-card{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px;background:linear-gradient(135deg,rgba(255,0,51,.14),rgba(139,92,246,.14));border:1px solid rgba(244,114,182,.35);margin-top:10px;}
+      .ar-yt-art{width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(0,0,0,.35);flex-shrink:0;display:grid;place-items:center;font-size:22px;}
+      .ar-yt-info{flex:1;min-width:0;}
+      .ar-yt-info b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .ar-yt-info span{display:block;font-size:11.5px;color:#fbcfe8;margin-top:2px;}
+      .ar-vol-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:11px 13px;}
+      .ar-range{flex:1;accent-color:#a855f7;height:6px;cursor:pointer;}
+      .ar-sheet.rem .ar-range{accent-color:#10b981;}
+      .ar-btn-row{display:flex;gap:8px;margin-top:8px;}
+      .ar-ghost-btn{flex:1;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 10px;background:rgba(255,255,255,.07);color:#f8fafc;font-size:12.5px;font-weight:800;cursor:pointer;}
+      .ar-info-strip{display:flex;align-items:center;gap:8px;border-radius:14px;padding:9px 11px;background:rgba(6,182,212,.10);border:1px solid rgba(6,182,212,.24);font-size:11.5px;color:#a5f3fc;font-weight:600;line-height:1.35;}
+      .ar-ring-ov{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:54px 24px 40px;background:radial-gradient(circle at 50% 35%,rgba(139,92,246,.32),#060914 70%);color:#fff;text-align:center;}
+      .ar-ring-ov.rem{background:radial-gradient(circle at 50% 35%,rgba(6,182,212,.28),#041016 70%);}
+      .ar-ring-pulse{width:170px;height:170px;border-radius:50%;border:2px solid #a855f7;display:grid;place-items:center;font-size:58px;animation:arPulse 1.3s ease-in-out infinite alternate;box-shadow:0 0 40px rgba(168,85,247,.38);}
+      .ar-ring-ov.rem .ar-ring-pulse{border-color:#06d6a0;box-shadow:0 0 40px rgba(6,214,160,.36);}
+      @keyframes arPulse{from{transform:scale(.94)}to{transform:scale(1.09)}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  const hasNative = ()=> Boolean(window.OmniXNative && typeof window.OmniXNative.getAlarmsJson === 'function');
+  const ALARM_KEY = 'omnix_alarms_web_v1';
+  const REM_KEY = 'omnix_reminders_web_v1';
+  const DAY_LABELS = ['M','T','W','T','F','S','S'];
+  const BUILTIN_TONES = [
+    { id:'sunrise', name:'Sunrise', ico:'🌅' },
+    { id:'pulse', name:'Pulse', ico:'⚡' },
+    { id:'bell', name:'Brass Bell', ico:'🔔' },
+    { id:'siren', name:'Siren', ico:'🚨' },
+    { id:'zen', name:'Zen Bowl', ico:'🧘' }
+  ];
+  const CHIME_STYLES = [
+    { id:'soft', name:'Soft Harp (5s)', ico:'🎶' },
+    { id:'bell', name:'Wind Chime (5s)', ico:'🎐' },
+    { id:'flute', name:'Calm Flute (5s)', ico:'🪈' }
+  ];
+
+  function uid(p){ return p + '_' + Math.random().toString(36).slice(2,10); }
+  function fmt12(h24, m){
+    const ap = h24 >= 12 ? 'PM' : 'AM';
+    const h = h24 % 12 === 0 ? 12 : h24 % 12;
+    return { h: String(h).padStart(2,'0'), m: String(m).padStart(2,'0'), ap, text: `${h}:${String(m).padStart(2,'0')} ${ap}` };
+  }
+  function fmtMs(ms){
+    const s = Math.max(0, Math.floor((ms||0)/1000));
+    return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  }
+  function to24(h12, ap){
+    if(ap === 'AM') return h12 === 12 ? 0 : h12;
+    return h12 === 12 ? 12 : h12 + 12;
+  }
+  function nextEtaText(hour, minute, days){
+    const now = new Date();
+    const d = new Date(now);
+    d.setHours(hour, minute, 0, 0);
+    if(Array.isArray(days) && days.length > 0){
+      let found = null;
+      for(let off=0; off<=7; off++){
+        const c = new Date(d.getTime() + off*86400000);
+        const jsDay = c.getDay();
+        const iso = jsDay === 0 ? 7 : jsDay;
+        if(days.includes(iso) && c.getTime() > now.getTime()+1000){ found = c; break; }
+      }
+      if(found) d.setTime(found.getTime());
+    } else if(d.getTime() <= now.getTime()+1000){
+      d.setDate(d.getDate()+1);
+    }
+    const diffMin = Math.max(1, Math.round((d.getTime() - now.getTime())/60000));
+    const hrs = Math.floor(diffMin/60), mins = diffMin%60;
+    if(hrs >= 24) return `in ${Math.floor(hrs/24)}d ${hrs%24}h`;
+    return hrs > 0 ? `in ${hrs}h ${mins}m` : `in ${mins} min`;
+  }
+  function daySummary(days){
+    if(!days || !days.length) return 'Once';
+    if(days.length === 7) return 'Every day';
+    if(days.join(',') === '1,2,3,4,5') return 'Weekdays';
+    if(days.join(',') === '6,7') return 'Weekends';
+    return days.map(x=>DAY_LABELS[x-1]).join(' ');
+  }
+
+  // ---- Offline Web Audio Synthesizer (Browser Preview) ----
+  let webCtx = null, webStopTimer = null, webRepeatTimer = null;
+  function getCtx(){
+    if(!webCtx) webCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(webCtx.state === 'suspended') webCtx.resume().catch(()=>{});
+    return webCtx;
+  }
+  function stopWebAudio(){
+    if(webStopTimer){ clearTimeout(webStopTimer); webStopTimer = null; }
+    if(webRepeatTimer){ clearTimeout(webRepeatTimer); webRepeatTimer = null; }
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch{}
+  }
+  function playWebChime(style, volPct, isReminder5s, onDone){
+    stopWebAudio();
+    const ctx = getCtx();
+    const gain = Math.max(0.04, Math.min(1, (volPct||80)/100)) * 0.35;
+    const now = ctx.currentTime;
+    const notes = isReminder5s
+      ? (style==='bell' ? [1046,1318,1568,1174,1318,1046] : style==='flute' ? [587,659,784,880,784] : [523,659,784,988,880,784,659,523])
+      : (style==='siren' ? [680,1080,680,1080] : style==='bell' ? [1480,2220,1480,2220,1480] : style==='pulse' ? [880,0,880,0,880] : [523,659,784,988,1174,988]);
+    const step = isReminder5s ? (4.6 / notes.length) : 0.36;
+    notes.forEach((freq, idx)=>{
+      if(!freq) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = style==='siren' ? 'sawtooth' : style==='flute' ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(freq, now + idx*step);
+      g.gain.setValueAtTime(0.0001, now + idx*step);
+      g.gain.exponentialRampToValueAtTime(gain, now + idx*step + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + idx*step + (isReminder5s ? 1.15 : 0.34));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + idx*step);
+      o.stop(now + idx*step + (isReminder5s ? 1.2 : 0.36));
+    });
+    const totalMs = isReminder5s ? 5000 : (notes.length * step * 1000 + 250);
+    webStopTimer = setTimeout(()=>{ if(onDone) onDone(); }, totalMs);
+  }
+  function speakWebNote(note, lang){
+    try{
+      if(!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(note || 'Aapka reminder hai');
+      u.lang = lang || 'hi-IN';
+      u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }catch{}
+  }
+
+  // ---- Storage Adapter ----
+  function loadAlarms(){
+    if(hasNative()){
+      try{ return JSON.parse(window.OmniXNative.getAlarmsJson() || '[]'); }catch{ return []; }
+    }
+    try{ return JSON.parse(localStorage.getItem(ALARM_KEY) || '[]'); }catch{ return []; }
+  }
+  function persistAlarm(item){
+    if(hasNative()){ window.OmniXNative.saveAlarmJson(JSON.stringify(item)); return; }
+    const list = loadAlarms();
+    const i = list.findIndex(x=>x.id===item.id);
+    if(i>=0) list[i]=item; else list.push(item);
+    list.sort((a,b)=>a.hour*60+a.minute - (b.hour*60+b.minute));
+    localStorage.setItem(ALARM_KEY, JSON.stringify(list));
+  }
+  function removeAlarm(id){
+    if(hasNative()){ window.OmniXNative.deleteAlarm(id); return; }
+    localStorage.setItem(ALARM_KEY, JSON.stringify(loadAlarms().filter(x=>x.id!==id)));
+  }
+  function flipAlarm(id, en){
+    if(hasNative()){ window.OmniXNative.toggleAlarm(id, en); return; }
+    const list = loadAlarms().map(x=>x.id===id?{...x,enabled:en}:x);
+    localStorage.setItem(ALARM_KEY, JSON.stringify(list));
+  }
+
+  function loadReminders(){
+    if(hasNative()){
+      try{ return JSON.parse(window.OmniXNative.getRemindersJson() || '[]'); }catch{ return []; }
+    }
+    try{ return JSON.parse(localStorage.getItem(REM_KEY) || '[]'); }catch{ return []; }
+  }
+  function persistReminder(item){
+    if(hasNative()){ window.OmniXNative.saveReminderJson(JSON.stringify(item)); return; }
+    const list = loadReminders();
+    const i = list.findIndex(x=>x.id===item.id);
+    if(i>=0) list[i]=item; else list.push(item);
+    list.sort((a,b)=>a.hour*60+a.minute - (b.hour*60+b.minute));
+    localStorage.setItem(REM_KEY, JSON.stringify(list));
+  }
+  function removeReminder(id){
+    if(hasNative()){ window.OmniXNative.deleteReminder(id); return; }
+    localStorage.setItem(REM_KEY, JSON.stringify(loadReminders().filter(x=>x.id!==id)));
+  }
+  function flipReminder(id, en){
+    if(hasNative()){ window.OmniXNative.toggleReminder(id, en); return; }
+    const list = loadReminders().map(x=>x.id===id?{...x,enabled:en}:x);
+    localStorage.setItem(REM_KEY, JSON.stringify(list));
+  }
+
+  // ---- Reusable Scroll-Wheel Time Picker ----
+  function buildTimeWheel(initHour24, initMin, onChange){
+    let f = fmt12(initHour24, initMin);
+    let h12 = Number(f.h), min = initMin, ap = f.ap;
+    const wrap = el('div',{class:'ar-wheel-wrap'});
+    wrap.appendChild(el('div',{class:'ar-wheel-bar'}));
+
+    function makeCol(values, selectedVal, extraCls, onPick){
+      const col = el('div',{class:'ar-wheel'+(extraCls?' '+extraCls:'')});
+      col.appendChild(el('div',{class:'ar-wheel-pad'}));
+      const nodes = values.map(v=>{
+        const d = el('div',{class:'ar-wheel-item'+(v===selectedVal?' sel':'')}, typeof v==='number'?String(v).padStart(2,'0'):v);
+        d.onclick = ()=>{ col.scrollTo({top: values.indexOf(v)*46, behavior:'smooth'}); onPick(v); highlight(v); };
+        col.appendChild(d);
+        return {v, d};
+      });
+      col.appendChild(el('div',{class:'ar-wheel-pad'}));
+      function highlight(val){ nodes.forEach(n=>n.d.classList.toggle('sel', n.v===val)); }
+      let tmr = null;
+      col.addEventListener('scroll', ()=>{
+        if(tmr) clearTimeout(tmr);
+        tmr = setTimeout(()=>{
+          const idx = Math.max(0, Math.min(values.length-1, Math.round(col.scrollTop/46)));
+          const v = values[idx];
+          highlight(v);
+          onPick(v);
+        }, 50);
+      });
+      setTimeout(()=>{ col.scrollTop = Math.max(0, values.indexOf(selectedVal))*46; }, 20);
+      col.__setVal = (v)=>{
+        const idx = Math.max(0, values.indexOf(v));
+        col.scrollTo({top: idx*46, behavior:'smooth'});
+        highlight(v);
+      };
+      return col;
+    }
+
+    const emit = ()=> onChange(to24(h12, ap), min);
+    const hrs = Array.from({length:12},(_,i)=>i+1);
+    const mins = Array.from({length:60},(_,i)=>i);
+    const aps = ['AM','PM'];
+    const cH = makeCol(hrs, h12, '', v=>{ h12=v; emit(); });
+    const cM = makeCol(mins, min, '', v=>{ min=v; emit(); });
+    const cA = makeCol(aps, ap, 'ampm', v=>{ ap=v; emit(); });
+    wrap.append(cH, el('div',{class:'ar-wheel-colon'},':'), cM, cA);
+    wrap.__setTime24 = (newH24, newMin)=>{
+      const nf = fmt12(newH24, newMin);
+      h12 = Number(nf.h); min = newMin; ap = nf.ap;
+      cH.__setVal(h12); cM.__setVal(min); cA.__setVal(ap);
+      emit();
+    };
+    return wrap;
+  }
+
+  // ---- Web Preview Full-Screen Alert Overlay ----
+  function openWebRingOverlay(kind, item){
+    const old = document.getElementById('ar-web-ring');
+    if(old) old.remove();
+    stopWebAudio();
+    const isRem = kind === 'reminder';
+    const ov = el('div',{id:'ar-web-ring',class:'ar-ring-ov'+(isRem?' rem':'')});
+    const stText = el('div',{style:'font-size:13px;color:rgba(226,232,240,.78);margin-top:8px;font-weight:600;'}, isRem ? 'Playing gentle 5s tune…' : `Volume ${item.volume||85}%`);
+    const top = el('div',{}, `<div style="font-size:12px;font-weight:800;letter-spacing:.14em;color:${isRem?'#06d6a0':'#c4b5fd'}">${isRem?'VOICE REMINDER':'OMNIX SMART ALARM'}</div><div style="font-size:48px;font-weight:800;margin-top:12px;font-variant-numeric:tabular-nums">${fmt12(item.hour,item.minute).text}</div>`);
+    const mid = el('div',{style:'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:340px;'}, `<div class="ar-ring-pulse">${isRem?'🔔':'⏰'}</div><div style="font-size:${isRem?'20px':'18px'};font-weight:800;line-height:1.35;">${esc(isRem ? (item.note||'Reminder') : (item.label||'Alarm'))}</div>`);
+    mid.appendChild(stText);
+
+    function startRemCycle(){
+      stText.textContent = 'Playing gentle 5s tune…';
+      playWebChime(item.chimeStyle||'soft', item.volume||85, true, ()=>{
+        if(!document.getElementById('ar-web-ring')) return;
+        stText.textContent = 'Speaking note… Repeats in 1 min unless Cut';
+        speakWebNote(item.note||'Aapka reminder hai', item.speakLang||'hi-IN');
+        webRepeatTimer = setTimeout(()=>{ if(document.getElementById('ar-web-ring')) startRemCycle(); }, 60000);
+      });
+    }
+    if(isRem){
+      startRemCycle();
+    } else {
+      playWebChime(item.builtinTone||'sunrise', item.volume||85, false);
+      webRepeatTimer = setInterval(()=>{ if(document.getElementById('ar-web-ring')) playWebChime(item.builtinTone||'sunrise', item.volume||85, false); }, 3200);
+    }
+
+    const bot = el('div',{style:'width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;'});
+    if(isRem){
+      bot.appendChild(el('button',{style:'width:100%;border:none;border-radius:99px;padding:17px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#dc2626);cursor:pointer;',onclick:()=>{ stopWebAudio(); ov.remove(); }},'CUT · Band Karo'));
+      bot.appendChild(el('button',{class:'ar-ghost-btn',style:'border-radius:99px;padding:13px;',onclick:startRemCycle},'Repeat Note Now'));
+    } else {
+      bot.appendChild(el('button',{class:'ar-ghost-btn',style:'border-radius:99px;padding:14px;',onclick:()=>{ stopWebAudio(); ov.remove(); }},`Snooze ${item.snoozeMinutes||5} min`));
+      bot.appendChild(el('button',{style:'width:100%;border:none;border-radius:99px;padding:17px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);cursor:pointer;',onclick:()=>{ stopWebAudio(); ov.remove(); }},'STOP ALARM'));
+    }
+    ov.append(top, mid, bot);
+    document.body.appendChild(ov);
+  }
+
+  // ---- Web Preview Live Background Ticker ----
+  let lastFiredKey = '';
+  if(!hasNative()){
+    setInterval(()=>{
+      const now = new Date();
+      const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}:${now.getMinutes()}`;
+      if(now.getSeconds() > 2 || lastFiredKey === key) return;
+      const iso = now.getDay()===0?7:now.getDay();
+      const alm = loadAlarms().find(a=>a.enabled && a.hour===now.getHours() && a.minute===now.getMinutes() && (!a.days.length || a.days.includes(iso)));
+      if(alm){ lastFiredKey = key; openWebRingOverlay('alarm', alm); return; }
+      const rem = loadReminders().find(r=>r.enabled && r.hour===now.getHours() && r.minute===now.getMinutes());
+      if(rem){ lastFiredKey = key; openWebRingOverlay('reminder', rem); }
+    }, 1000);
+  }
+
+  // ==================== APP 1: SMART ALARM ====================
+  HANDLERS.alarm = (root)=>{
+    ensureArStyles();
+    let liveTimer = null;
+    let activeEditorDraft = null;
+    let refreshEditorMusic = null;
+
+    // Global callback from native InstaStory YT Music picker & trimmer
+    window.__omnixOnAlarmMusicPicked = (data)=>{
+      if(!activeEditorDraft || !data) return;
+      if(data.removed){
+        activeEditorDraft.toneType = 'builtin';
+        activeEditorDraft.musicTitle = '';
+        activeEditorDraft.musicArtist = '';
+        activeEditorDraft.musicThumbUrl = '';
+        activeEditorDraft.musicFilePath = '';
+        activeEditorDraft.musicStartMs = 0;
+        activeEditorDraft.musicLengthMs = 30000;
+      } else {
+        activeEditorDraft.toneType = 'music';
+        activeEditorDraft.musicTitle = data.title || 'Selected Song';
+        activeEditorDraft.musicArtist = data.artist || '';
+        activeEditorDraft.musicThumbUrl = data.thumbUrl || '';
+        activeEditorDraft.musicFilePath = data.filePath || '';
+        activeEditorDraft.musicStartMs = Number(data.startMs) || 0;
+        activeEditorDraft.musicLengthMs = Number(data.lengthMs) || 0;
+        activeEditorDraft.musicDurationMs = Number(data.durationMs) || 0;
+      }
+      if(typeof refreshEditorMusic === 'function') refreshEditorMusic();
+    };
+
+    const shell = el('div',{class:'ar-shell'});
+    const top = el('div',{class:'ar-top'});
+    top.append(
+      el('button',{class:'ar-icon-btn',onclick:()=>$('#btnBackHub').click()},'‹'),
+      el('div',{class:'ar-title-grp'},`<h3>Smart Alarm</h3><p>YT Music · Offline · Lock-Screen</p>`),
+      el('button',{class:'ar-icon-btn',title:'Reliability',onclick:()=>{ if(hasNative()) window.OmniXNative.requestAlarmPermissions(); else renderList(); }},'🛡️')
+    );
+    const scroll = el('div',{class:'ar-scroll'});
+    const fab = el('button',{class:'ar-fab',onclick:()=>openAlarmEditor(null)},'<span>＋</span> New Alarm');
+    shell.append(top, scroll, fab);
+    root.appendChild(shell);
+
+    function getPermStatus(){
+      if(!hasNative()) return { exactAlarm:true, notifications:true, batteryUnrestricted:true };
+      try{ return JSON.parse(window.OmniXNative.getAlarmPermissionStatus()); }catch{ return { exactAlarm:false, notifications:false, batteryUnrestricted:false }; }
+    }
+
+    function renderList(){
+      scroll.innerHTML = '';
+      const now = new Date();
+      const nf = fmt12(now.getHours(), now.getMinutes());
+      const list = loadAlarms();
+      const active = list.filter(a=>a.enabled);
+      const nextMsg = active.length
+        ? (()=> {
+            let best = null, bestDiff = Infinity;
+            active.forEach(a=>{
+              const d = new Date(now); d.setHours(a.hour, a.minute, 0, 0);
+              if(d.getTime() <= now.getTime()+1000) d.setDate(d.getDate()+1);
+              const df = d.getTime() - now.getTime();
+              if(df < bestDiff){ bestDiff = df; best = a; }
+            });
+            return best ? `⏰ Next: ${fmt12(best.hour,best.minute).text} (${nextEtaText(best.hour,best.minute,best.days)})` : '';
+          })()
+        : 'No active alarms · Tap + New Alarm';
+
+      const hero = el('div',{class:'ar-hero'});
+      hero.innerHTML = `<div class="ar-hero-clock" id="arHeroClk">${nf.h}:${nf.m}<span>${nf.ap}</span></div><div class="ar-hero-sub">${esc(nextMsg)}</div>`;
+      scroll.appendChild(hero);
+
+      if(hasNative()){
+        const ps = getPermStatus();
+        const allOk = ps.exactAlarm && ps.notifications && ps.batteryUnrestricted;
+        const sh = el('div',{class:'ar-shield'+(allOk?' ok':'')});
+        sh.append(
+          el('div',{}, allOk
+            ? '<b>✓ Screen-Off Alarm Active</b><div style="font-size:11px;opacity:.75;margin-top:2px;">Works offline, locked & after reboot</div>'
+            : '<b>⚠ Turn on Alarm Permissions</b><div style="font-size:11px;opacity:.78;margin-top:2px;">Needed so alarm rings when screen is off</div>'
+          ),
+          el('button',{class:'ar-shield-btn',onclick:()=>{ window.OmniXNative.requestAlarmPermissions(); setTimeout(renderList, 900); }}, allOk ? 'Ready' : 'Enable')
+        );
+        scroll.appendChild(sh);
+      }
+
+      if(!list.length){
+        scroll.appendChild(el('div',{class:'ar-empty'},`<div class="big">⏰</div><b>Koi Alarm Set Nahi Hai</b><p style="font-size:12.5px;margin-top:6px;">YT Music se pasand ka gana & part select karke offline alarm lagao.</p>`));
+        return;
+      }
+
+      list.forEach(a=>{
+        const f = fmt12(a.hour, a.minute);
+        const card = el('div',{class:'ar-card'+(a.enabled?'':' off')});
+        const topRow = el('div',{class:'ar-card-row'});
+        const left = el('div',{style:'min-width:0;flex:1;cursor:pointer;',onclick:()=>openAlarmEditor(a)});
+        left.innerHTML = `<div class="ar-card-time">${f.h}:${f.m}<small>${f.ap}</small></div><div class="ar-card-label">${esc(a.label||'Alarm')}</div>`;
+        const sw = el('button',{class:'ar-sw'+(a.enabled?' on':''),onclick:(e)=>{ e.stopPropagation(); flipAlarm(a.id, !a.enabled); renderList(); }});
+        topRow.append(left, sw);
+        card.appendChild(topRow);
+
+        const meta = el('div',{class:'ar-meta'});
+        meta.appendChild(el('span',{class:'ar-badge'}, daySummary(a.days)));
+        if(a.toneType === 'music' && a.musicTitle){
+          const clipTxt = a.musicLengthMs > 0 ? ` · ${fmtMs(a.musicStartMs)}–${fmtMs(a.musicStartMs + a.musicLengthMs)}` : ' · Full';
+          meta.appendChild(el('span',{class:'ar-badge yt'}, `🎵 ${esc(a.musicTitle.slice(0,22))}${esc(clipTxt)}`));
+        } else {
+          const tn = BUILTIN_TONES.find(x=>x.id===a.builtinTone) || BUILTIN_TONES[0];
+          meta.appendChild(el('span',{class:'ar-badge'}, `${tn.ico} ${tn.name}`));
+        }
+        meta.appendChild(el('span',{class:'ar-badge'}, `🔊 ${a.volume||85}%`));
+        if(a.vibrate) meta.appendChild(el('span',{class:'ar-badge'}, '📳 Vib'));
+        card.appendChild(meta);
+
+        const act = el('div',{class:'ar-card-actions'});
+        const leftBtns = el('div',{style:'display:flex;gap:6px;'});
+        leftBtns.append(
+          el('button',{class:'ar-mini-btn',onclick:()=>openAlarmEditor(a)},'Edit'),
+          el('button',{class:'ar-mini-btn',onclick:()=>{ if(hasNative()) window.OmniXNative.testFireAlarmNow(a.id); else openWebRingOverlay('alarm', a); }},'Test Ring')
+        );
+        act.append(leftBtns, el('button',{class:'ar-mini-btn danger',onclick:()=>{ removeAlarm(a.id); renderList(); }},'Delete'));
+        card.appendChild(act);
+        scroll.appendChild(card);
+      });
+    }
+
+    function openAlarmEditor(existing){
+      const nowPlus = new Date(Date.now() + 10*60000);
+      const draft = existing ? JSON.parse(JSON.stringify(existing)) : {
+        id: uid('alm'),
+        hour: nowPlus.getHours(),
+        minute: nowPlus.getMinutes(),
+        label: 'Alarm',
+        days: [],
+        enabled: true,
+        volume: 85,
+        vibrate: true,
+        snoozeMinutes: 5,
+        toneType: 'builtin',
+        builtinTone: 'sunrise',
+        musicTitle: '',
+        musicArtist: '',
+        musicThumbUrl: '',
+        musicFilePath: '',
+        musicStartMs: 0,
+        musicLengthMs: 30000,
+        musicDurationMs: 0
+      };
+      activeEditorDraft = draft;
+
+      const bg = el('div',{class:'ar-modal-bg'});
+      const sheet = el('div',{class:'ar-sheet'});
+      const close = ()=>{
+        activeEditorDraft = null; refreshEditorMusic = null;
+        if(hasNative()) window.OmniXNative.stopAlarmPreview(); else stopWebAudio();
+        bg.remove();
+      };
+      bg.addEventListener('click', (e)=>{ if(e.target===bg) close(); });
+
+      sheet.appendChild(el('div',{class:'ar-handle'}));
+      const hdr = el('div',{class:'ar-sheet-hdr'});
+      hdr.append(
+        el('button',{class:'ar-cancel-btn',onclick:close},'Cancel'),
+        el('h4',{}, existing ? 'Edit Alarm' : 'New Alarm'),
+        el('button',{class:'ar-save-btn',onclick:()=>{
+          draft.enabled = true;
+          persistAlarm(draft);
+          close();
+          renderList();
+        }},'Save')
+      );
+      sheet.appendChild(hdr);
+
+      const etaEl = el('div',{class:'ar-eta'}, `Rings ${nextEtaText(draft.hour, draft.minute, draft.days)}`);
+      const wheel = buildTimeWheel(draft.hour, draft.minute, (h,m)=>{
+        draft.hour = h; draft.minute = m;
+        etaEl.textContent = `Rings ${nextEtaText(draft.hour, draft.minute, draft.days)}`;
+      });
+      sheet.append(wheel, etaEl);
+
+      // Quick time nudges
+      const nudge = el('div',{class:'ar-nudge-row'});
+      [1,5,15,30,60].forEach(add=>{
+        nudge.appendChild(el('button',{class:'ar-chip',onclick:()=>{
+          const tot = (draft.hour*60 + draft.minute + add) % 1440;
+          wheel.__setTime24(Math.floor(tot/60), tot%60);
+        }}, add===60 ? '+1 hr' : `+${add}m`));
+      });
+      sheet.appendChild(nudge);
+
+      // Label
+      const lblSec = el('div',{class:'ar-sec'});
+      lblSec.appendChild(el('div',{class:'ar-sec-lbl'},'Label'));
+      const lblIn = el('input',{class:'ar-input',value:draft.label||'',placeholder:'Wake up, Gym, Train...'});
+      lblIn.oninput = ()=>{ draft.label = lblIn.value; };
+      lblSec.appendChild(lblIn);
+      sheet.appendChild(lblSec);
+
+      // Repeat days
+      const dSec = el('div',{class:'ar-sec'});
+      dSec.appendChild(el('div',{class:'ar-sec-lbl'},'Repeat'));
+      const dRow = el('div',{class:'ar-days'});
+      const dayBtns = DAY_LABELS.map((dl,i)=>{
+        const dayNum = i+1;
+        const b = el('button',{class:'ar-day'+(draft.days.includes(dayNum)?' on':''),onclick:()=>{
+          if(draft.days.includes(dayNum)) draft.days = draft.days.filter(x=>x!==dayNum);
+          else draft.days = [...draft.days, dayNum].sort();
+          syncDays();
+        }}, dl);
+        dRow.appendChild(b);
+        return {dayNum, b};
+      });
+      const syncDays = ()=>{
+        dayBtns.forEach(x=>x.b.classList.toggle('on', draft.days.includes(x.dayNum)));
+        etaEl.textContent = `Rings ${nextEtaText(draft.hour, draft.minute, draft.days)}`;
+      };
+      const qDays = el('div',{style:'display:flex;gap:6px;margin-top:8px;'});
+      [
+        ['Once',[]],['Daily',[1,2,3,4,5,6,7]],['Weekdays',[1,2,3,4,5]],['Weekends',[6,7]]
+      ].forEach(([lbl,arr])=> qDays.appendChild(el('button',{class:'ar-chip',onclick:()=>{ draft.days=[...arr]; syncDays(); }},lbl)));
+      dSec.append(dRow, qDays);
+      sheet.appendChild(dSec);
+
+      // Sound & YT Music picker (exact InstaStory trimmer!)
+      const sndSec = el('div',{class:'ar-sec'});
+      sndSec.appendChild(el('div',{class:'ar-sec-lbl'},'Alarm Sound · YT Music'));
+      const seg = el('div',{class:'ar-seg'});
+      const toneBox = el('div',{style:'margin-top:10px;'});
+      const musicBox = el('div',{});
+
+      const btnYt = el('button',{onclick:()=>{
+        if(hasNative()){
+          window.OmniXNative.pickAlarmMusic('yt');
+        } else {
+          draft.toneType = 'music';
+          renderSoundUI();
+        }
+      }},'🎵 YT Music + Trim Part');
+      const btnBuiltin = el('button',{onclick:()=>{
+        draft.toneType = 'builtin';
+        renderSoundUI();
+      }},'🔔 Built-in Tones');
+      seg.append(btnYt, btnBuiltin);
+      sndSec.append(seg, musicBox, toneBox);
+      sheet.appendChild(sndSec);
+
+      function renderSoundUI(){
+        const isMusic = draft.toneType === 'music';
+        btnYt.classList.toggle('on', isMusic);
+        btnBuiltin.classList.toggle('on', !isMusic);
+        musicBox.innerHTML = '';
+        toneBox.innerHTML = '';
+        if(isMusic){
+          if(draft.musicTitle){
+            const clipInfo = draft.musicLengthMs > 0
+              ? `Trimmed part: ${fmtMs(draft.musicStartMs)} – ${fmtMs(draft.musicStartMs + draft.musicLengthMs)} (${Math.round(draft.musicLengthMs/1000)}s)`
+              : 'Full song (saved offline)';
+            const yc = el('div',{class:'ar-yt-card'});
+            const art = draft.musicThumbUrl
+              ? el('img',{class:'ar-yt-art',src:draft.musicThumbUrl,alt:''})
+              : el('div',{class:'ar-yt-art'},'🎵');
+            const info = el('div',{class:'ar-yt-info'}, `<b>${esc(draft.musicTitle)}</b><span>${esc(clipInfo)}</span>`);
+            const trimBtn = el('button',{class:'ar-mini-btn',onclick:()=>{
+              if(hasNative() && draft.musicFilePath){
+                window.OmniXNative.trimAlarmMusic(draft.musicFilePath, draft.musicTitle, draft.musicArtist, draft.musicThumbUrl, draft.musicStartMs, draft.musicLengthMs);
+              } else {
+                // Quick web preview trim cycle
+                draft.musicStartMs = (draft.musicStartMs + 15000) % 60000;
+                draft.musicLengthMs = draft.musicLengthMs === 30000 ? 15000 : 30000;
+                renderSoundUI();
+              }
+            }},'Trim');
+            yc.append(art, info, trimBtn);
+            musicBox.appendChild(yc);
+            const changeRow = el('div',{style:'display:flex;gap:8px;margin-top:8px;'});
+            changeRow.append(
+              el('button',{class:'ar-ghost-btn',onclick:()=>{ if(hasNative()) window.OmniXNative.pickAlarmMusic('yt'); }},'Change Song'),
+              el('button',{class:'ar-ghost-btn',style:'color:#fca5a5;',onclick:()=>{ draft.toneType='builtin'; draft.musicTitle=''; draft.musicFilePath=''; renderSoundUI(); }},'Remove')
+            );
+            musicBox.appendChild(changeRow);
+          } else {
+            const pick = el('button',{class:'ar-ghost-btn',style:'width:100%;margin-top:10px;border-color:rgba(244,114,182,.45);background:rgba(236,72,153,.12);',onclick:()=>{
+              if(hasNative()) window.OmniXNative.pickAlarmMusic('yt');
+              else {
+                draft.musicTitle = 'Demo Track (Use APK for real YT Music)';
+                draft.musicStartMs = 15000; draft.musicLengthMs = 30000;
+                renderSoundUI();
+              }
+            }},'＋ Pick Song from YT Music & Select Part');
+            musicBox.appendChild(pick);
+            musicBox.appendChild(el('div',{style:'font-size:11px;color:rgba(226,232,240,.6);margin-top:6px;text-align:center;'},'Opens same InstaStory song picker & part trimmer — saved 100% offline!'));
+          }
+        } else {
+          const grid = el('div',{style:'display:flex;flex-wrap:wrap;gap:7px;'});
+          BUILTIN_TONES.forEach(tn=>{
+            grid.appendChild(el('button',{class:'ar-chip'+(draft.builtinTone===tn.id?' on':''),onclick:()=>{
+              draft.builtinTone = tn.id;
+              renderSoundUI();
+              if(hasNative()) window.OmniXNative.previewAlarmSound(JSON.stringify(draft));
+              else playWebChime(tn.id, draft.volume, false);
+            }},`${tn.ico} ${tn.name}`));
+          });
+          toneBox.appendChild(grid);
+        }
+      }
+      refreshEditorMusic = renderSoundUI;
+      renderSoundUI();
+
+      // Volume Slider right inside the editor!
+      const vSec = el('div',{class:'ar-sec'});
+      const vLbl = el('span',{}, `${draft.volume}%`);
+      const vHdr = el('div',{class:'ar-sec-lbl'});
+      vHdr.append(el('span',{},'Alarm Volume (Kitna Tej / Dheema)'), vLbl);
+      const vRow = el('div',{class:'ar-vol-row'});
+      const vIco = el('span',{style:'font-size:18px;'}, draft.volume<35?'🔈':draft.volume<75?'🔉':'🔊');
+      const vRange = el('input',{class:'ar-range',type:'range',min:'10',max:'100',value:String(draft.volume||85)});
+      vRange.oninput = ()=>{
+        draft.volume = Number(vRange.value);
+        vLbl.textContent = `${draft.volume}%`;
+        vIco.textContent = draft.volume<35?'🔈':draft.volume<75?'🔉':'🔊';
+      };
+      vRow.append(vIco, vRange);
+      vSec.append(vHdr, vRow);
+      sheet.appendChild(vSec);
+
+      // Vibrate & Snooze
+      const optRow = el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);'});
+      const vibLbl = el('div',{style:'font-size:13px;font-weight:700;'},'Vibrate with Alarm');
+      const vibSw = el('button',{class:'ar-sw'+(draft.vibrate?' on':''),onclick:()=>{ draft.vibrate=!draft.vibrate; vibSw.classList.toggle('on', draft.vibrate); }});
+      optRow.append(vibLbl, vibSw);
+      sheet.appendChild(optRow);
+
+      const snzSec = el('div',{class:'ar-sec'});
+      snzSec.appendChild(el('div',{class:'ar-sec-lbl'},'Snooze Duration'));
+      const snzRow = el('div',{style:'display:flex;gap:7px;'});
+      const snzBtns = [3,5,10,15].map(m=>{
+        const b = el('button',{class:'ar-chip'+(draft.snoozeMinutes===m?' on':''),style:'flex:1;text-align:center;',onclick:()=>{ draft.snoozeMinutes=m; snzBtns.forEach(x=>x.b.classList.toggle('on', x.m===m)); }},`${m} min`);
+        snzRow.appendChild(b);
+        return {m, b};
+      });
+      snzSec.appendChild(snzRow);
+      sheet.appendChild(snzSec);
+
+      // Preview & Save
+      const bRow = el('div',{class:'ar-btn-row'});
+      bRow.append(
+        el('button',{class:'ar-ghost-btn',onclick:()=>{
+          if(hasNative()) window.OmniXNative.previewAlarmSound(JSON.stringify(draft));
+          else playWebChime(draft.builtinTone||'sunrise', draft.volume, false);
+        }},'▶ Preview Sound'),
+        el('button',{class:'ar-ghost-btn',onclick:()=>{
+          persistAlarm({...draft, enabled:true});
+          if(hasNative()) window.OmniXNative.testFireAlarmNow(draft.id);
+          else openWebRingOverlay('alarm', draft);
+        }},'🔔 Test Screen')
+      );
+      sheet.appendChild(bRow);
+
+      bg.appendChild(sheet);
+      document.body.appendChild(bg);
+    }
+
+    renderList();
+    liveTimer = setInterval(()=>{
+      const c = document.getElementById('arHeroClk');
+      if(c){
+        const n = new Date(), f = fmt12(n.getHours(), n.getMinutes());
+        c.innerHTML = `${f.h}:${f.m}<span>${f.ap}</span>`;
+      }
+    }, 1000);
+
+    setCleanup(()=>{
+      if(liveTimer) clearInterval(liveTimer);
+      window.__omnixOnAlarmMusicPicked = null;
+      if(hasNative()) window.OmniXNative.stopAlarmPreview(); else stopWebAudio();
+    });
+  };
+
+  // ==================== APP 2: VOICE REMINDER ====================
+  HANDLERS.reminder = (root)=>{
+    ensureArStyles();
+    let liveTimer = null;
+
+    const shell = el('div',{class:'ar-shell rem-theme'});
+    const top = el('div',{class:'ar-top'});
+    top.append(
+      el('button',{class:'ar-icon-btn',onclick:()=>$('#btnBackHub').click()},'‹'),
+      el('div',{class:'ar-title-grp'},`<h3>Voice Reminder</h3><p>5s Tune · Speak Note · 1m Repeat</p>`),
+      el('button',{class:'ar-icon-btn',title:'Reliability',onclick:()=>{ if(hasNative()) window.OmniXNative.requestAlarmPermissions(); else renderList(); }},'🛡️')
+    );
+    const scroll = el('div',{class:'ar-scroll'});
+    const fab = el('button',{class:'ar-fab',onclick:()=>openReminderEditor(null)},'<span>＋</span> New Reminder');
+    shell.append(top, scroll, fab);
+    root.appendChild(shell);
+
+    function renderList(){
+      scroll.innerHTML = '';
+      const now = new Date(), nf = fmt12(now.getHours(), now.getMinutes());
+      const list = loadReminders();
+      const activeCount = list.filter(x=>x.enabled).length;
+
+      const hero = el('div',{class:'ar-hero'});
+      hero.innerHTML = `<div class="ar-hero-clock" id="remHeroClk">${nf.h}:${nf.m}<span>${nf.ap}</span></div><div class="ar-hero-sub">🔊 ${activeCount} active · 5s gentle tune → speaks your note</div>`;
+      scroll.appendChild(hero);
+
+      if(hasNative()){
+        let ps = { exactAlarm:true, notifications:true, batteryUnrestricted:true };
+        try{ ps = JSON.parse(window.OmniXNative.getAlarmPermissionStatus()); }catch{}
+        const allOk = ps.exactAlarm && ps.notifications && ps.batteryUnrestricted;
+        const sh = el('div',{class:'ar-shield'+(allOk?' ok':'')});
+        sh.append(
+          el('div',{}, allOk
+            ? '<b>✓ Screen-Off Voice Ready</b><div style="font-size:11px;opacity:.75;margin-top:2px;">Repeats every 1 min until you tap Cut</div>'
+            : '<b>⚠ Allow Background Permissions</b><div style="font-size:11px;opacity:.78;margin-top:2px;">Needed to speak note when mobile is locked</div>'
+          ),
+          el('button',{class:'ar-shield-btn',onclick:()=>{ window.OmniXNative.requestAlarmPermissions(); setTimeout(renderList, 900); }}, allOk ? 'Ready' : 'Enable')
+        );
+        scroll.appendChild(sh);
+      }
+
+      if(!list.length){
+        scroll.appendChild(el('div',{class:'ar-empty'},`<div class="big">🔔</div><b>Koi Reminder Nahi Hai</b><p style="font-size:12.5px;margin-top:6px;">Time aur note likho — jaise <i>"aaj satna ki train hai"</i>.<br/>Mobile off hone par bhi 5s tune ke baad bol dega!</p>`));
+        return;
+      }
+
+      list.forEach(r=>{
+        const f = fmt12(r.hour, r.minute);
+        const card = el('div',{class:'ar-card'+(r.enabled?'':' off')});
+        const row = el('div',{class:'ar-card-row'});
+        const left = el('div',{style:'flex:1;min-width:0;cursor:pointer;',onclick:()=>openReminderEditor(r)});
+        left.innerHTML = `<div class="ar-card-time">${f.h}:${f.m}<small>${f.ap}</small></div>`;
+        const sw = el('button',{class:'ar-sw'+(r.enabled?' on':''),onclick:(e)=>{ e.stopPropagation(); flipReminder(r.id, !r.enabled); renderList(); }});
+        row.append(left, sw);
+        card.appendChild(row);
+        card.appendChild(el('div',{class:'ar-note-text',style:'cursor:pointer;',onclick:()=>openReminderEditor(r)}, esc(r.note || 'Reminder')));
+
+        const meta = el('div',{class:'ar-meta'});
+        meta.appendChild(el('span',{class:'ar-badge rem'}, r.repeat==='daily' ? '🔁 Daily' : 'Once'));
+        meta.appendChild(el('span',{class:'ar-badge'}, r.speakLang==='en-IN' ? '🗣️ English' : '🗣️ Hindi/Hinglish'));
+        meta.appendChild(el('span',{class:'ar-badge'}, `🔊 ${r.volume||85}%`));
+        meta.appendChild(el('span',{class:'ar-badge'}, '↻ 1m repeat'));
+        card.appendChild(meta);
+
+        const act = el('div',{class:'ar-card-actions'});
+        const lBtns = el('div',{style:'display:flex;gap:6px;'});
+        lBtns.append(
+          el('button',{class:'ar-mini-btn',onclick:()=>openReminderEditor(r)},'Edit'),
+          el('button',{class:'ar-mini-btn',onclick:()=>{
+            if(hasNative()) window.OmniXNative.testFireReminderNow(r.id);
+            else openWebRingOverlay('reminder', r);
+          }},'Test Voice')
+        );
+        act.append(lBtns, el('button',{class:'ar-mini-btn danger',onclick:()=>{ removeReminder(r.id); renderList(); }},'Delete'));
+        card.appendChild(act);
+        scroll.appendChild(card);
+      });
+    }
+
+    function openReminderEditor(existing){
+      const soon = new Date(Date.now() + 5*60000);
+      const draft = existing ? JSON.parse(JSON.stringify(existing)) : {
+        id: uid('rem'),
+        hour: soon.getHours(),
+        minute: soon.getMinutes(),
+        note: '',
+        repeat: 'once',
+        enabled: true,
+        volume: 85,
+        chimeStyle: 'soft',
+        speakLang: 'hi-IN',
+        dateMillis: 0
+      };
+
+      const bg = el('div',{class:'ar-modal-bg'});
+      const sheet = el('div',{class:'ar-sheet rem'});
+      const close = ()=>{
+        if(hasNative()) window.OmniXNative.stopReminderPreview(); else stopWebAudio();
+        bg.remove();
+      };
+      bg.addEventListener('click', (e)=>{ if(e.target===bg) close(); });
+
+      sheet.appendChild(el('div',{class:'ar-handle'}));
+      const hdr = el('div',{class:'ar-sheet-hdr'});
+      hdr.append(
+        el('button',{class:'ar-cancel-btn',onclick:close},'Cancel'),
+        el('h4',{}, existing ? 'Edit Reminder' : 'New Reminder'),
+        el('button',{class:'ar-save-btn',onclick:()=>{
+          draft.note = (noteEl.value || '').trim() || 'Aapka reminder hai';
+          draft.enabled = true;
+          persistReminder(draft);
+          close();
+          renderList();
+        }},'Save')
+      );
+      sheet.appendChild(hdr);
+
+      const etaEl = el('div',{class:'ar-eta'}, `Speaks ${nextEtaText(draft.hour, draft.minute, [])}`);
+      const wheel = buildTimeWheel(draft.hour, draft.minute, (h,m)=>{
+        draft.hour = h; draft.minute = m;
+        etaEl.textContent = `Speaks ${nextEtaText(draft.hour, draft.minute, [])}`;
+      });
+      sheet.append(wheel, etaEl);
+
+      // Quick presets
+      const presets = el('div',{class:'ar-nudge-row'});
+      [
+        ['+5m', ()=>Date.now()+5*60000],
+        ['+15m', ()=>Date.now()+15*60000],
+        ['+1 hr', ()=>Date.now()+60*60000],
+        ['8 AM', ()=>{ const d=new Date(); d.setHours(8,0,0,0); return d.getTime(); }],
+        ['9 PM', ()=>{ const d=new Date(); d.setHours(21,0,0,0); return d.getTime(); }]
+      ].forEach(([lbl, fn])=>{
+        presets.appendChild(el('button',{class:'ar-chip',onclick:()=>{
+          const d = new Date(fn());
+          wheel.__setTime24(d.getHours(), d.getMinutes());
+        }}, lbl));
+      });
+      sheet.appendChild(presets);
+
+      // Note Input
+      const nSec = el('div',{class:'ar-sec'});
+      nSec.appendChild(el('div',{class:'ar-sec-lbl'},'Note (Jo bolkar yaad dilana hai)'));
+      const noteEl = el('textarea',{class:'ar-textarea',rows:'3',placeholder:'e.g. aaj satna ki train hai'});
+      noteEl.value = draft.note || '';
+      noteEl.oninput = ()=>{ draft.note = noteEl.value; };
+      nSec.appendChild(noteEl);
+      const qNotes = el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;'});
+      ['aaj train pakadni hai','dawa lene ka time ho gaya','important call karna hai','meeting start hone wali hai','paani pee lo'].forEach(txt=>{
+        qNotes.appendChild(el('button',{class:'ar-chip',onclick:()=>{ noteEl.value = txt; draft.note = txt; }}, txt));
+      });
+      nSec.appendChild(qNotes);
+      sheet.appendChild(nSec);
+
+      // Behavior strip
+      sheet.appendChild(el('div',{class:'ar-info-strip',style:'margin-bottom:14px;'},'<span>🎶</span><span>Pehle 5 second halki tune bajegi → phir aapka note bolega → jab tak Cut na karo har 1 minute me repeat hoga.</span>'));
+
+      // 5s Gentle Tune
+      const cSec = el('div',{class:'ar-sec'});
+      cSec.appendChild(el('div',{class:'ar-sec-lbl'},'5-Second Gentle Tune'));
+      const cRow = el('div',{style:'display:flex;flex-wrap:wrap;gap:7px;'});
+      const cBtns = CHIME_STYLES.map(ch=>{
+        const b = el('button',{class:'ar-chip'+(draft.chimeStyle===ch.id?' on':''),onclick:()=>{
+          draft.chimeStyle = ch.id;
+          cBtns.forEach(x=>x.b.classList.toggle('on', x.id===ch.id));
+        }},`${ch.ico} ${ch.name}`);
+        cRow.appendChild(b);
+        return {id:ch.id, b};
+      });
+      cSec.appendChild(cRow);
+      sheet.appendChild(cSec);
+
+      // Voice Language & Repeat
+      const lSec = el('div',{class:'ar-sec'});
+      lSec.appendChild(el('div',{class:'ar-sec-lbl'},'Voice Language & Repeat'));
+      const lSeg = el('div',{class:'ar-seg',style:'margin-bottom:8px;'});
+      const bHi = el('button',{class:draft.speakLang!=='en-IN'?'on':'',onclick:()=>{ draft.speakLang='hi-IN'; bHi.classList.add('on'); bEn.classList.remove('on'); }},'Hindi / Hinglish');
+      const bEn = el('button',{class:draft.speakLang==='en-IN'?'on':'',onclick:()=>{ draft.speakLang='en-IN'; bEn.classList.add('on'); bHi.classList.remove('on'); }},'English');
+      lSeg.append(bHi, bEn);
+      const rSeg = el('div',{class:'ar-seg'});
+      const bOnce = el('button',{class:draft.repeat!=='daily'?'on':'',onclick:()=>{ draft.repeat='once'; bOnce.classList.add('on'); bDaily.classList.remove('on'); }},'Once');
+      const bDaily = el('button',{class:draft.repeat==='daily'?'on':'',onclick:()=>{ draft.repeat='daily'; bDaily.classList.add('on'); bOnce.classList.remove('on'); }},'Repeat Daily');
+      rSeg.append(bOnce, bDaily);
+      lSec.append(lSeg, rSeg);
+      sheet.appendChild(lSec);
+
+      // Volume Slider
+      const vSec = el('div',{class:'ar-sec'});
+      const vLbl = el('span',{}, `${draft.volume}%`);
+      const vHdr = el('div',{class:'ar-sec-lbl'});
+      vHdr.append(el('span',{},'Volume (Tune & Voice)'), vLbl);
+      const vRow = el('div',{class:'ar-vol-row'});
+      const vIco = el('span',{style:'font-size:18px;'}, draft.volume<35?'🔈':draft.volume<75?'🔉':'🔊');
+      const vRange = el('input',{class:'ar-range',type:'range',min:'10',max:'100',value:String(draft.volume||85)});
+      vRange.oninput = ()=>{
+        draft.volume = Number(vRange.value);
+        vLbl.textContent = `${draft.volume}%`;
+        vIco.textContent = draft.volume<35?'🔈':draft.volume<75?'🔉':'🔊';
+      };
+      vRow.append(vIco, vRange);
+      vSec.append(vHdr, vRow);
+      sheet.appendChild(vSec);
+
+      // Preview & Test Lock-Screen
+      const bRow = el('div',{class:'ar-btn-row'});
+      bRow.append(
+        el('button',{class:'ar-ghost-btn',onclick:()=>{
+          draft.note = (noteEl.value||'').trim() || 'aaj satna ki train hai';
+          if(hasNative()) window.OmniXNative.previewReminder(JSON.stringify(draft));
+          else playWebChime(draft.chimeStyle||'soft', draft.volume, true, ()=>speakWebNote(draft.note, draft.speakLang));
+        }},'▶ Preview 5s + Voice'),
+        el('button',{class:'ar-ghost-btn',onclick:()=>{
+          draft.note = (noteEl.value||'').trim() || 'aaj satna ki train hai';
+          persistReminder({...draft, enabled:true});
+          if(hasNative()) window.OmniXNative.testFireReminderNow(draft.id);
+          else openWebRingOverlay('reminder', draft);
+        }},'🔔 Test Screen')
+      );
+      sheet.appendChild(bRow);
+
+      bg.appendChild(sheet);
+      document.body.appendChild(bg);
+    }
+
+    renderList();
+    liveTimer = setInterval(()=>{
+      const c = document.getElementById('remHeroClk');
+      if(c){
+        const n = new Date(), f = fmt12(n.getHours(), n.getMinutes());
+        c.innerHTML = `${f.h}:${f.m}<span>${f.ap}</span>`;
+      }
+    }, 1000);
+
+    setCleanup(()=>{
+      if(liveTimer) clearInterval(liveTimer);
+      if(hasNative()) window.OmniXNative.stopReminderPreview(); else stopWebAudio();
+    });
+  };
+})();
 
 renderCats();
 try{

@@ -104,6 +104,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
     private var pendingExamImagePurpose: String = ExamStudioController.PURPOSE_PHOTO
+    private var alarmPreviewPlayer: android.media.MediaPlayer? = null
+    private var alarmPreviewStopRunnable: Runnable? = null
+    private val alarmPreviewHandler = Handler(Looper.getMainLooper())
     private val examImagePickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null && ::examStudioController.isInitialized) {
@@ -445,6 +448,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         store = BrowserStore(this)
+        AlarmRingService.ensureChannel(this)
         if (store.uiVersionMigrated < 3) {
             store.homeTemplate = BrowserStore.TEMPLATE_SIMPLE
             store.uiVersionMigrated = 3
@@ -2019,6 +2023,7 @@ class MainActivity : AppCompatActivity() {
         try { kidsTts?.stop(); kidsTts?.shutdown() } catch (_: Exception) {}
         kidsTts = null
         kidsTtsReady = false
+        stopAlarmPreviewPlayback()
         stopBackgroundService()
         super.onDestroy()
     }
@@ -5855,6 +5860,295 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 @JavascriptInterface
+                fun getAlarmsJson(): String = AlarmReminderStore.getAlarmsJson(this@MainActivity)
+
+                @JavascriptInterface
+                fun saveAlarmJson(json: String?): Boolean {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return false
+                    return try {
+                        val item = AlarmItem.fromJson(org.json.JSONObject(raw))
+                        AlarmReminderStore.saveAlarm(this@MainActivity, item)
+                        AlarmScheduler.scheduleAlarm(this@MainActivity, item)
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+
+                @JavascriptInterface
+                fun deleteAlarm(id: String?): Boolean {
+                    val clean = id?.trim().orEmpty()
+                    if (clean.isEmpty()) return false
+                    AlarmScheduler.cancelAlarm(this@MainActivity, clean)
+                    AlarmReminderStore.deleteAlarm(this@MainActivity, clean)
+                    return true
+                }
+
+                @JavascriptInterface
+                fun toggleAlarm(id: String?, enabled: Boolean): Boolean {
+                    val clean = id?.trim().orEmpty()
+                    val existing = AlarmReminderStore.getAlarm(this@MainActivity, clean) ?: return false
+                    val updated = existing.copy(enabled = enabled)
+                    AlarmReminderStore.saveAlarm(this@MainActivity, updated)
+                    AlarmScheduler.scheduleAlarm(this@MainActivity, updated)
+                    return true
+                }
+
+                @JavascriptInterface
+                fun pickAlarmMusic(initialTab: String?) {
+                    val tab = initialTab?.trim().orEmpty().ifEmpty { "yt" }
+                    runOnUiThread {
+                        AlarmMusicPickerHelper.openPicker(
+                            activity = this@MainActivity,
+                            initialTab = tab,
+                            onPauseBackgroundAudio = {
+                                if (::ytMusicController.isInitialized) {
+                                    try { ytMusicController.stopPlayback() } catch (_: Exception) {}
+                                }
+                            },
+                            onPicked = { jsonObj ->
+                                val encoded = org.json.JSONObject.quote(jsonObj.toString())
+                                exploreWebView?.evaluateJavascript(
+                                    "(function(){if(window.__omnixOnAlarmMusicPicked)window.__omnixOnAlarmMusicPicked(JSON.parse($encoded));})()",
+                                    null
+                                )
+                            }
+                        )
+                    }
+                }
+
+                @JavascriptInterface
+                fun trimAlarmMusic(filePath: String?, title: String?, artist: String?, thumbUrl: String?, startMs: Int, lengthMs: Int) {
+                    val path = filePath?.trim().orEmpty()
+                    if (path.isEmpty()) return
+                    runOnUiThread {
+                        AlarmMusicPickerHelper.openTrimmerForExistingFile(
+                            activity = this@MainActivity,
+                            filePath = path,
+                            title = title.orEmpty(),
+                            artist = artist.orEmpty(),
+                            thumbUrl = thumbUrl.orEmpty(),
+                            initialStartMs = startMs,
+                            initialLengthMs = lengthMs,
+                            onPicked = { jsonObj ->
+                                val encoded = org.json.JSONObject.quote(jsonObj.toString())
+                                exploreWebView?.evaluateJavascript(
+                                    "(function(){if(window.__omnixOnAlarmMusicPicked)window.__omnixOnAlarmMusicPicked(JSON.parse($encoded));})()",
+                                    null
+                                )
+                            }
+                        )
+                    }
+                }
+
+                @JavascriptInterface
+                fun previewAlarmSound(json: String?) {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return
+                    runOnUiThread {
+                        try {
+                            val obj = org.json.JSONObject(raw)
+                            val toneType = obj.optString("toneType", "builtin")
+                            val builtinTone = obj.optString("builtinTone", "sunrise")
+                            val musicFilePath = obj.optString("musicFilePath", "")
+                            val startMs = obj.optInt("musicStartMs", 0).coerceAtLeast(0)
+                            val lenMs = obj.optInt("musicLengthMs", 30_000).coerceAtLeast(0)
+                            val vol = obj.optInt("volume", 85).coerceIn(5, 100) / 100f
+                            val file = if (toneType == "music" && musicFilePath.isNotBlank()) {
+                                java.io.File(musicFilePath).takeIf { it.exists() && it.length() > 1024L }
+                            } else null
+                            val src = file ?: ToneSynth.getOrCreateAlarmTone(this@MainActivity, builtinTone)
+                            playAlarmPreviewFile(src, if (file != null) startMs else 0, if (file != null && lenMs > 0) lenMs.coerceAtMost(12_000) else 6_000, vol)
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun stopAlarmPreview() {
+                    runOnUiThread { stopAlarmPreviewPlayback() }
+                }
+
+                @JavascriptInterface
+                fun getRemindersJson(): String = AlarmReminderStore.getRemindersJson(this@MainActivity)
+
+                @JavascriptInterface
+                fun saveReminderJson(json: String?): Boolean {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return false
+                    return try {
+                        val item = ReminderItem.fromJson(org.json.JSONObject(raw))
+                        AlarmReminderStore.saveReminder(this@MainActivity, item)
+                        AlarmScheduler.scheduleReminder(this@MainActivity, item)
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+
+                @JavascriptInterface
+                fun deleteReminder(id: String?): Boolean {
+                    val clean = id?.trim().orEmpty()
+                    if (clean.isEmpty()) return false
+                    AlarmScheduler.cancelReminder(this@MainActivity, clean)
+                    AlarmReminderStore.deleteReminder(this@MainActivity, clean)
+                    return true
+                }
+
+                @JavascriptInterface
+                fun toggleReminder(id: String?, enabled: Boolean): Boolean {
+                    val clean = id?.trim().orEmpty()
+                    val existing = AlarmReminderStore.getReminder(this@MainActivity, clean) ?: return false
+                    val updated = existing.copy(enabled = enabled)
+                    AlarmReminderStore.saveReminder(this@MainActivity, updated)
+                    AlarmScheduler.scheduleReminder(this@MainActivity, updated)
+                    return true
+                }
+
+                @JavascriptInterface
+                fun previewReminder(json: String?) {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return
+                    runOnUiThread {
+                        try {
+                            val obj = org.json.JSONObject(raw)
+                            val style = obj.optString("chimeStyle", "soft")
+                            val note = obj.optString("note", "").ifBlank { "Aapka reminder hai" }
+                            val lang = obj.optString("speakLang", "hi-IN").ifBlank { "hi-IN" }
+                            val vol = obj.optInt("volume", 85).coerceIn(5, 100) / 100f
+                            val chimeFile = ToneSynth.getOrCreateReminderChime(this@MainActivity, style)
+                            stopAlarmPreviewPlayback()
+                            var spoken = false
+                            fun doSpeak() {
+                                if (spoken) return
+                                spoken = true
+                                speakKidsText(note, lang)
+                            }
+                            alarmPreviewPlayer = android.media.MediaPlayer().apply {
+                                setAudioAttributes(
+                                    android.media.AudioAttributes.Builder()
+                                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                        .build()
+                                )
+                                setVolume(vol, vol)
+                                setDataSource(chimeFile.absolutePath)
+                                setOnCompletionListener {
+                                    stopAlarmPreviewPlayback()
+                                    doSpeak()
+                                }
+                                setOnErrorListener { _, _, _ ->
+                                    stopAlarmPreviewPlayback()
+                                    doSpeak()
+                                    true
+                                }
+                                prepare()
+                                start()
+                            }
+                            val stopR = Runnable {
+                                stopAlarmPreviewPlayback()
+                                doSpeak()
+                            }
+                            alarmPreviewStopRunnable = stopR
+                            alarmPreviewHandler.postDelayed(stopR, 5400L)
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun stopReminderPreview() {
+                    runOnUiThread {
+                        stopAlarmPreviewPlayback()
+                        try { kidsTts?.stop() } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun testFireAlarmNow(id: String?) {
+                    val clean = id?.trim().orEmpty()
+                    if (clean.isEmpty()) return
+                    runOnUiThread {
+                        val svc = Intent(this@MainActivity, AlarmRingService::class.java).apply {
+                            action = AlarmScheduler.ACTION_ALARM_FIRE
+                            putExtra(AlarmScheduler.EXTRA_ID, clean)
+                            putExtra(AlarmScheduler.EXTRA_TEST_ONLY, true)
+                        }
+                        try { androidx.core.content.ContextCompat.startForegroundService(this@MainActivity, svc) } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun testFireReminderNow(id: String?) {
+                    val clean = id?.trim().orEmpty()
+                    if (clean.isEmpty()) return
+                    runOnUiThread {
+                        val svc = Intent(this@MainActivity, AlarmRingService::class.java).apply {
+                            action = AlarmScheduler.ACTION_REMINDER_FIRE
+                            putExtra(AlarmScheduler.EXTRA_ID, clean)
+                            putExtra(AlarmScheduler.EXTRA_TEST_ONLY, true)
+                        }
+                        try { androidx.core.content.ContextCompat.startForegroundService(this@MainActivity, svc) } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun getAlarmPermissionStatus(): String {
+                    val exact = AlarmScheduler.canScheduleExact(this@MainActivity)
+                    val notif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        androidx.core.content.ContextCompat.checkSelfPermission(
+                            this@MainActivity, Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    } else true
+                    val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                    val batt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        pm.isIgnoringBatteryOptimizations(packageName)
+                    } else true
+                    return org.json.JSONObject().apply {
+                        put("exactAlarm", exact)
+                        put("notifications", notif)
+                        put("batteryUnrestricted", batt)
+                    }.toString()
+                }
+
+                @JavascriptInterface
+                fun requestAlarmPermissions() {
+                    runOnUiThread {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                androidx.core.content.ContextCompat.checkSelfPermission(
+                                    this@MainActivity, Manifest.permission.POST_NOTIFICATIONS
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                androidx.core.app.ActivityCompat.requestPermissions(
+                                    this@MainActivity,
+                                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                    REQUEST_NOTIFICATIONS
+                                )
+                                return@runOnUiThread
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !AlarmScheduler.canScheduleExact(this@MainActivity)) {
+                                val intent = Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                    data = Uri.parse("package:$packageName")
+                                }
+                                startActivity(intent)
+                                return@runOnUiThread
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                                if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                                    val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                    startActivity(intent)
+                                    return@runOnUiThread
+                                }
+                            }
+                            Toast.makeText(this@MainActivity, "All alarm permissions are already ON!", Toast.LENGTH_SHORT).show()
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
                 fun close() {
                     runOnUiThread { closeExploreHub() }
                 }
@@ -6034,8 +6328,45 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun playAlarmPreviewFile(file: java.io.File, startMs: Int, durationMs: Int, volume: Float) {
+        stopAlarmPreviewPlayback()
+        try {
+            val mp = android.media.MediaPlayer().apply {
+                setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                setVolume(volume.coerceIn(0.05f, 1f), volume.coerceIn(0.05f, 1f))
+                setDataSource(file.absolutePath)
+                isLooping = false
+                prepare()
+                val safeStart = startMs.coerceIn(0, (duration - 1000).coerceAtLeast(0))
+                if (safeStart > 0) seekTo(safeStart)
+                start()
+            }
+            alarmPreviewPlayer = mp
+            val stopR = Runnable { stopAlarmPreviewPlayback() }
+            alarmPreviewStopRunnable = stopR
+            alarmPreviewHandler.postDelayed(stopR, durationMs.coerceIn(2000, 15_000).toLong())
+        } catch (_: Exception) {
+            stopAlarmPreviewPlayback()
+        }
+    }
+
+    private fun stopAlarmPreviewPlayback() {
+        alarmPreviewStopRunnable?.let { alarmPreviewHandler.removeCallbacks(it) }
+        alarmPreviewStopRunnable = null
+        try { alarmPreviewPlayer?.stop() } catch (_: Exception) {}
+        try { alarmPreviewPlayer?.release() } catch (_: Exception) {}
+        alarmPreviewPlayer = null
+    }
+
     private fun closeExploreHub() {
         if (!isExploreOpen) return
+        stopAlarmPreviewPlayback()
+        try { kidsTts?.stop() } catch (_: Exception) {}
         val overlay = exploreOverlay ?: run {
             isExploreOpen = false
             syncUi()
