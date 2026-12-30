@@ -120,12 +120,9 @@ object AdBlockEngine {
         "/ad_status",
         "/adclick",
         "/adview",
-        "/youtubei/v1/log_event",
         "/youtubei/v1/player/ad_break",
-        "/youtubei/v1/att/get",
         "get_midroll_info",
         "imasdk.googleapis.com",
-        "jnn-pa.googleapis.com",
         "s0.2mdn.net",
         "adformat=",
         "ad_type=",
@@ -282,14 +279,29 @@ object AdBlockEngine {
                 };
             } catch (e) {}
 
-            // Fetch interceptor (blocks ad beacons + strips player/next/browse JSON)
+            // Lightweight preconnect hints so YouTube thumbnails, avatars & API connect faster
+            try {
+                var head = document.head || document.documentElement;
+                if (head && !window.__tbYtPreconnected) {
+                    window.__tbYtPreconnected = true;
+                    ['https://i.ytimg.com','https://yt3.ggpht.com','https://youtubei.googleapis.com'].forEach(function(origin) {
+                        var l = document.createElement('link');
+                        l.rel = 'preconnect';
+                        l.href = origin;
+                        l.crossOrigin = 'anonymous';
+                        head.appendChild(l);
+                    });
+                }
+            } catch (e) {}
+
+            // Fetch interceptor (blocks real ad beacons + strips /player ad payloads without touching BotGuard/PO-token)
             try {
                 var origFetch = window.fetch;
                 if (typeof origFetch === 'function') {
                     window.fetch = function() {
                         var urlArg = arguments[0];
                         var urlStr = typeof urlArg === 'string' ? urlArg : (urlArg && urlArg.url ? urlArg.url : '');
-                        var isAdPing = /\/pagead\/|\/api\/stats\/ads|\/ptracking|\/ad_break|doubleclick|googlesyndication|imasdk\.googleapis|jnn-pa\.googleapis/i.test(urlStr);
+                        var isAdPing = /\/pagead\/|\/api\/stats\/ads|\/ptracking|\/ad_break|doubleclick|googlesyndication|imasdk\.googleapis/i.test(urlStr);
                         if (isAdPing) {
                             return Promise.resolve(new Response('', { status: 204 }));
                         }
@@ -375,6 +387,31 @@ object AdBlockEngine {
                         else enforcement.remove();
                         if (video && video.paused) {
                             try { video.play(); } catch (e) {}
+                        }
+                    }
+
+                    // Safely mute & skip sponsored Shorts/Reels ads without leaving black screens or background audio
+                    if (location.pathname.indexOf('/shorts') === 0) {
+                        var nowMs = Date.now();
+                        if (!window.__tbLastShortSkip || nowMs - window.__tbLastShortSkip > 900) {
+                            var activeReel = document.querySelector('ytm-reel-video-renderer[is-active], ytd-reel-video-renderer[is-active], .reel-video-in-sequence[is-active]');
+                            var hasReelAd = !!(activeReel && (
+                                activeReel.querySelector('ad-slot-renderer, ytm-ad-slot-renderer, .ytp-ad-player-overlay, a[href*="googleadservices"], a[href*="doubleclick"]') ||
+                                /\bSponsored\b/i.test((activeReel.querySelector('reel-player-header-renderer, .reel-player-overlay-main-content, [class*="ad-badge"], [class*="sponsored"]') || { textContent: '' }).textContent || '')
+                            ));
+                            if (hasReelAd) {
+                                window.__tbLastShortSkip = nowMs;
+                                var adVid = activeReel.querySelector('video');
+                                if (adVid) { try { adVid.muted = true; adVid.pause(); } catch (e) {} }
+                                var nextBtn = document.querySelector('#navigation-button-down button, button[aria-label="Next video"], button[aria-label*="Next"]');
+                                if (nextBtn) {
+                                    try { nextBtn.click(); } catch (e) {}
+                                } else {
+                                    var reelNode = document.querySelector('ytm-reel-video-renderer');
+                                    var scroller = (reelNode && reelNode.parentElement) || document.scrollingElement || document.documentElement;
+                                    try { scroller.scrollBy({ top: window.innerHeight, behavior: 'auto' }); } catch (e) {}
+                                }
+                            }
                         }
                     }
                 } catch (e) {}

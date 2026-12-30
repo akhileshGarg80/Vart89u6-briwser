@@ -2219,7 +2219,9 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             settings.offscreenPreRaster = true
         }
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // Use LAYER_TYPE_NONE with manifest hardwareAccelerated="true" so Chromium composites
+        // YouTube Shorts/video hardware overlays directly (fixes black-video / audio-only frame drops).
+        webView.setLayerType(View.LAYER_TYPE_NONE, null)
         if (store.desktopMode) {
             settings.userAgentString = DESKTOP_USER_AGENT
         }
