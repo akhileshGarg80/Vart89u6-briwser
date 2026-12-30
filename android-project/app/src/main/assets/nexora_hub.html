@@ -1642,7 +1642,9 @@ function renderGrid(){
   list.forEach((a,i)=> grid.appendChild(makeTile(a,i)));
   host.appendChild(grid);
 }
-function launchApp(a){
+let launchedDirect = false;
+function launchApp(a, isDirect = false){
+  launchedDirect = Boolean(isDirect);
   recordRecentApp(a.id);
   if(a.native){openNative(a.native,a.web);return;}
   if(cleanupFn){try{cleanupFn();}catch{}cleanupFn=null;}
@@ -1657,17 +1659,31 @@ function launchApp(a){
   if(fn) fn(body);
   else body.innerHTML = '<div class="card mut">Ready</div>';
 }
-window.__veltrixLaunchById = (id)=>{
-  const found = APPS.find(x=>x.id===id);
-  if(found) launchApp(found);
-};
-$('#btnCloseHub').onclick = closeHub;
-$('#btnBackHub').onclick = ()=>{
+window.__omnixShowHub = ()=>{
+  launchedDirect = false;
   if(cleanupFn){try{cleanupFn();}catch{}cleanupFn=null;}
   $('#appScreen').classList.remove('fullscreen-app');
   $('#appScreen').classList.add('hidden');
   $('#hubScreen').classList.remove('hidden');
   renderGrid();
+};
+window.__omnixLaunchById = (id, isDirect = true)=>{
+  const found = APPS.find(x=>x.id===id);
+  if(found) launchApp(found, isDirect);
+};
+window.__veltrixLaunchById = window.__omnixLaunchById;
+$('#btnCloseHub').onclick = closeHub;
+$('#btnBackHub').onclick = ()=>{
+  if(launchedDirect){
+    launchedDirect = false;
+    if(cleanupFn){try{cleanupFn();}catch{}cleanupFn=null;}
+    $('#appScreen').classList.remove('fullscreen-app');
+    $('#appScreen').classList.add('hidden');
+    $('#hubScreen').classList.remove('hidden');
+    closeHub();
+    return;
+  }
+  window.__omnixShowHub();
 };
 $('#hubSearch').oninput = e => {curSearch=e.target.value;$('#hubClear').classList.toggle('hidden',!curSearch);renderGrid();};
 $('#hubClear').onclick = ()=>{curSearch='';$('#hubSearch').value='';$('#hubClear').classList.add('hidden');renderGrid();};
@@ -13114,11 +13130,17 @@ HANDLERS.applock = (root)=>{
   });
 };
 
-renderCats();renderGrid();
+renderCats();
 try{
-  const lp = new URLSearchParams(window.location.search).get('launch');
-  if(lp) window.__veltrixLaunchById(lp);
-}catch{}
+  const qs = new URLSearchParams(window.location.search);
+  const lp = qs.get('launch');
+  if(lp){
+    const isDirect = qs.get('direct') !== '0';
+    window.__omnixLaunchById(lp, isDirect);
+  } else {
+    renderGrid();
+  }
+}catch{ renderGrid(); }
 </script>
 </body>
 </html>

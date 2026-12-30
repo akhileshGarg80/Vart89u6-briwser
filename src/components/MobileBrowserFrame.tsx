@@ -3743,7 +3743,7 @@ export function MobileBrowserFrame({
         {exploreOpen && (
           <div className="absolute inset-0 z-50 bg-[#05060e]">
             <iframe
-              src={exploreLaunchId ? `/nexora_hub.html?launch=${encodeURIComponent(exploreLaunchId)}` : '/nexora_hub.html'}
+              src={exploreLaunchId ? `/nexora_hub.html?launch=${encodeURIComponent(exploreLaunchId)}&direct=1` : '/nexora_hub.html'}
               title="OmniX Explore"
               allow="geolocation; microphone; camera; clipboard-write"
               className="h-full w-full border-0 bg-[#05060e]"

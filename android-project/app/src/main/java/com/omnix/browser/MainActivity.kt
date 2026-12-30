@@ -321,6 +321,9 @@ class MainActivity : AppCompatActivity() {
     private var isExploreOpen = false
     private var exploreOverlay: FrameLayout? = null
     private var exploreWebView: WebView? = null
+    private var explorePageReady = false
+    private var exploreDirectLaunch = false
+    private var pendingExploreLaunchId: String? = null
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private lateinit var ytMusicController: YouTubeMusicPlayerController
@@ -5595,6 +5598,24 @@ class MainActivity : AppCompatActivity() {
                     }
                     return false
                 }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    explorePageReady = true
+                    val pending = pendingExploreLaunchId
+                    pendingExploreLaunchId = null
+                    if (!pending.isNullOrBlank()) {
+                        view?.evaluateJavascript(
+                            "(function(){if(window.__omnixLaunchById) window.__omnixLaunchById('$pending', true);})()",
+                            null
+                        )
+                    } else if (!exploreDirectLaunch) {
+                        view?.evaluateJavascript(
+                            "(function(){if(window.__omnixShowHub) window.__omnixShowHub();})()",
+                            null
+                        )
+                    }
+                }
             }
 
             webChromeClient = object : WebChromeClient() {
@@ -5657,7 +5678,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            loadUrl("file:///android_asset/nexora_hub.html")
+            val startUrl = if (!pendingExploreLaunchId.isNullOrBlank()) {
+                "file:///android_asset/nexora_hub.html?launch=${pendingExploreLaunchId}&direct=1"
+            } else {
+                "file:///android_asset/nexora_hub.html"
+            }
+            loadUrl(startUrl)
         }
 
         overlay.addView(
@@ -5674,6 +5700,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openExploreHub(launchAppId: String? = null) {
+        val safeId = launchAppId?.replace(Regex("[^a-zA-Z0-9_-]"), "")?.takeIf { it.isNotBlank() }
+        val isFirstCreate = (exploreOverlay == null)
+        exploreDirectLaunch = (safeId != null)
+        if (isFirstCreate) {
+            pendingExploreLaunchId = safeId
+        }
         val overlay = ensureExploreOverlay()
         isExploreOpen = true
         urlInput.clearFocus()
@@ -5685,23 +5717,34 @@ class MainActivity : AppCompatActivity() {
         overlay.alpha = 0f
         overlay.visibility = View.VISIBLE
         overlay.bringToFront()
-        overlay.animate().alpha(1f).setDuration(150).start()
+        overlay.animate().alpha(1f).setDuration(140).start()
         exploreWebView?.onResume()
-        if (!launchAppId.isNullOrBlank()) {
-            val safeId = launchAppId.replace(Regex("[^a-zA-Z0-9_-]"), "")
-            exploreWebView?.postDelayed({
+        if (safeId != null) {
+            if (!isFirstCreate) {
+                if (explorePageReady) {
+                    exploreWebView?.evaluateJavascript(
+                        "(function(){if(window.__omnixLaunchById) window.__omnixLaunchById('$safeId', true);})()",
+                        null
+                    )
+                } else {
+                    pendingExploreLaunchId = safeId
+                }
+            }
+        } else if (!isFirstCreate) {
+            pendingExploreLaunchId = null
+            if (explorePageReady) {
                 exploreWebView?.evaluateJavascript(
-                    "(function(){if(window.__omnixLaunchById) window.__omnixLaunchById('$safeId');})()",
+                    "(function(){if(window.__omnixShowHub) window.__omnixShowHub();})()",
                     null
                 )
-            }, 180L)
+            }
         }
         syncUi()
     }
 
     private fun handleExploreBack() {
         val wv = exploreWebView
-        if (wv == null) {
+        if (wv == null || exploreDirectLaunch) {
             closeExploreHub()
             return
         }
