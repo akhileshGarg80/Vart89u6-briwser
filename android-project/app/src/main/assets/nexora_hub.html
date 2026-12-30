@@ -789,6 +789,62 @@
   .cn-toss-btn:active{transform:scale(.97)}
   .cn-toss-btn:disabled{opacity:.52;cursor:not-allowed}
 
+  /* ==================== PAINTING FULL-SCREEN STUDIO ==================== */
+  .pt-root{position:relative;flex:1;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;background:#0b1120;color:#f8fafc;user-select:none;-webkit-user-select:none;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+  .pt-bar{display:flex;align-items:center;gap:5px;background:rgba(10,15,30,.97);border:0 solid rgba(255,255,255,.11);flex-shrink:0;z-index:10;box-sizing:border-box}
+  .pt-top{height:auto;min-height:42px;padding:max(4px,env(safe-area-inset-top,4px)) 6px 4px;border-bottom-width:1px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;justify-content:flex-start}
+  .pt-top::-webkit-scrollbar{display:none}
+  .pt-bot{height:auto;min-height:38px;padding:5px 8px max(5px,env(safe-area-inset-bottom,5px));border-top-width:1px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;justify-content:flex-start}
+  .pt-bot::-webkit-scrollbar{display:none}
+  .pt-ic{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(30,41,59,.85);color:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;transition:transform .1s,background .15s,border-color .15s}
+  .pt-ic:active{transform:scale(.92)}
+  .pt-ic:disabled{opacity:.34;cursor:default}
+  .pt-ic svg{width:16px;height:16px;display:block}
+  .pt-ic-del{color:#fda4af;border-color:rgba(244,63,94,.28);background:rgba(136,19,55,.28)}
+  .pt-sep{width:1px;height:20px;background:rgba(255,255,255,.14);flex-shrink:0;margin:0 1px}
+  .pt-save{height:32px;padding:0 10px;border-radius:9px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(16,185,129,.35);transition:transform .1s;white-space:nowrap}
+  .pt-save:active{transform:scale(.94)}
+  .pt-save svg{width:14px;height:14px;display:block}
+  .pt-stage{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;touch-action:none;transition:background-color .18s ease}
+  .pt-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  .pt-colors{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;flex-shrink:0;min-width:max-content;margin:0 auto}
+  .pt-sw{width:25px;height:25px;border-radius:50%;border:2px solid rgba(255,255,255,.24);cursor:pointer;padding:0;flex-shrink:0;position:relative;box-sizing:border-box;transition:transform .12s,box-shadow .12s}
+  .pt-sw:active{transform:scale(.9)}
+  .pt-sw.on{transform:scale(1.16);border-color:#fff;box-shadow:0 0 0 2px #38bdf8,0 3px 8px rgba(0,0,0,.45)}
+  .pt-sw-pick{display:inline-flex;align-items:center;justify-content:center;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7,#ec4899,#ef4444);color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.7);overflow:hidden}
+  .pt-sw-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .pt-tools{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;flex-shrink:0}
+  .pt-tool{height:32px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.11);background:rgba(30,41,59,.78);color:#cbd5e1;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;transition:transform .1s,background .15s,border-color .15s,color .15s}
+  .pt-tool:active{transform:scale(.94)}
+  .pt-tool svg{width:15px;height:15px;display:block;flex-shrink:0}
+  .pt-tool.on{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:#93c5fd;color:#fff;box-shadow:0 3px 10px rgba(59,130,246,.38)}
+  .pt-bg-dot{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.82);box-sizing:border-box;flex-shrink:0}
+  .pt-sz-dot{border-radius:50%;background:currentColor;display:block;flex-shrink:0}
+  .pt-pop{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(15,23,42,.96);border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;box-shadow:0 16px 36px rgba(0,0,0,.62);z-index:20;max-width:calc(100% - 20px)}
+  .pt-pop-lbl{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#cbd5e1;text-align:center}
+  .pt-bg-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+  .pt-toast{position:absolute;left:50%;top:12px;transform:translateX(-50%) translateY(-8px);padding:6px 14px;border-radius:999px;background:rgba(6,78,59,.95);border:1px solid rgba(52,211,153,.7);color:#ecfdf5;font-size:11.5px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;z-index:25;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .pt-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* Landscape Edge-to-Edge Mode: Slim Left Tools | FULL CENTER PAD | Slim Right Colors */
+  .pt-side-l,.pt-side-r{display:none}
+  .pt-root.is-land{flex-direction:row}
+  .pt-root.is-land .pt-top,.pt-root.is-land .pt-bot{display:none}
+  .pt-root.is-land .pt-side-l,.pt-root.is-land .pt-side-r{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(5px,env(safe-area-inset-top,5px)) 4px max(5px,env(safe-area-inset-bottom,5px));gap:5px;flex-shrink:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .pt-root.is-land .pt-side-l{width:46px;border-right-width:1px;padding-left:max(4px,env(safe-area-inset-left,4px))}
+  .pt-root.is-land .pt-side-r{width:38px;border-left-width:1px;padding-right:max(4px,env(safe-area-inset-right,4px))}
+  .pt-root.is-land .pt-side-l::-webkit-scrollbar,.pt-root.is-land .pt-side-r::-webkit-scrollbar{display:none}
+  .pt-root.is-land .pt-sep{width:24px;height:1px;margin:1px 0}
+  .pt-root.is-land .pt-tools{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+  .pt-root.is-land .pt-tool{width:36px;height:34px;padding:0;border-radius:9px;gap:1px;flex-direction:column}
+  .pt-root.is-land .pt-tool span:not(.pt-bg-dot):not(.pt-sz-dot){display:none}
+  .pt-root.is-land .pt-tool .pt-sz-lbl{display:block;font-size:8.5px;line-height:1}
+  .pt-root.is-land .pt-ic{width:34px;height:32px}
+  .pt-root.is-land .pt-colors{flex-direction:column;justify-content:flex-start;gap:6px;width:auto;min-width:0;margin:auto 0;padding:2px 0}
+  .pt-root.is-land .pt-sw{width:23px;height:23px}
+  .pt-root.is-land .pt-save{width:36px;height:32px;padding:0;border-radius:9px}
+  .pt-root.is-land .pt-save span{display:none}
+  .pt-root.is-land .pt-pop{left:10px;top:50%;transform:translateY(-50%);max-width:210px}
+
   /* ==================== NEXORA APP LOCK VAULT ==================== */
   .al-app{position:relative;flex:1;display:flex;flex-direction:column;height:100%;overflow:hidden;color:#f8fafc;
     background:radial-gradient(ellipse 95% 52% at 50% 0%, rgba(16,185,129,.17) 0%, #0a1019 46%, #05070d 100%);
@@ -1535,7 +1591,8 @@ const APP_ICONS = {
   notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="16" rx="3"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.2"/></svg>`,
   calc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3.5"/><path d="M8 7.5h8"/><circle cx="8.8" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="15.2" cy="12.2" r=".95" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.8" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="15.8" r=".95" fill="currentColor" stroke="none"/><path d="M14.4 15.8h1.8"/></svg>`,
   github: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>`,
-  vedit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M8 5v14M16 5v14"/><path d="m10.8 9.6 4 2.4-4 2.4V9.6Z" fill="currentColor" stroke="none"/></svg>`
+  vedit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M8 5v14M16 5v14"/><path d="m10.8 9.6 4 2.4-4 2.4V9.6Z" fill="currentColor" stroke="none"/></svg>`,
+  painting: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.2A3.8 3.8 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>`
 };
 const APPS = [
   {id:'ludo',name:'Royal Ludo',short:'Board',cat:'games',ico:'🎲',fg:'#fca5a5',bg:'rgba(248,113,113,.14)',bd:'rgba(248,113,113,.22)',g:'#ef4444,#f59e0b',sub:'Offline · Full Screen · 2-4P',full:true},
@@ -1544,6 +1601,7 @@ const APPS = [
   {id:'cyberdrift',name:'Cyber Drift',short:'Racer',cat:'games',ico:'🏎️',fg:'#7dd3fc',bg:'rgba(56,189,248,.13)',bd:'rgba(56,189,248,.22)',g:'#06b6d4,#ec4899',sub:'3D Neon Highway · Overdrive',full:true},
   {id:'coin',name:'Head / Tail',short:'Coin Toss',cat:'games',ico:'🪙',fg:'#fde047',bg:'rgba(234,179,8,.13)',bd:'rgba(234,179,8,.22)',g:'#f59e0b,#b45309',sub:'3D Coin Toss · True Random',full:true},
   {id:'kids',name:'Kids World',short:'Learn',cat:'kids',ico:'🧸',fg:'#f9a8d4',bg:'rgba(244,114,182,.13)',bd:'rgba(244,114,182,.22)',g:'#ec4899,#8b5cf6',sub:'ABC · 123 · हिंदी · Shapes',full:true},
+  {id:'painting',name:'Painting',short:'Draw & Fill',cat:'core',ico:'🎨',fg:'#f9a8d4',bg:'rgba(236,72,153,.16)',bd:'rgba(244,114,182,.28)',g:'#ec4899,#f97316',sub:'Full Screen · Pen · Fill · Eraser',full:true},
   {id:'vedit',name:'Video Editor',short:'Cut & Mix',cat:'core',ico:'🎬',fg:'#c4b5fd',bg:'rgba(139,92,246,.22)',bd:'rgba(167,139,250,.36)',g:'#7c3aed,#06b6d4',sub:'Trim · Cut · PiP · Music',full:true},
   {id:'applock',name:'App Lock',short:'Vault',cat:'core',ico:'🛡️',fg:'#6ee7b7',bg:'rgba(52,211,153,.13)',bd:'rgba(52,211,153,.22)',g:'#10b981,#06b6d4',sub:'Lock Instagram · WhatsApp · Apps',full:true},
   {id:'ytmusic',name:'YT Music',short:'Audio',cat:'core',ico:'🎵',fg:'#fda4af',bg:'rgba(251,113,133,.13)',bd:'rgba(251,113,133,.21)',g:'#ff0033,#7f1d1d',sub:'Ad-free audio',native:'turboapp://youtube-music',web:'https://music.youtube.com'},
@@ -12519,6 +12577,477 @@ HANDLERS.coin = (root)=>{
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', resizeFx);
     if(actx){ try{ actx.close(); }catch{} actx = null; }
+  });
+};
+
+/* ==================== PAINTING FULL-SCREEN STUDIO ==================== */
+HANDLERS.painting = (root)=>{
+  const PALETTE = ['#111827','#ef4444','#f97316','#eab308','#22c55e','#0ea5e9','#2563eb','#8b5cf6','#ec4899','#14b8a6','#78350f','#ffffff'];
+  const BG_LIST = ['#ffffff','#fff7ed','#fef9c3','#e0f2fe','#dcfce7','#fce7f3','#1e293b','#090d16'];
+  const SIZES = [
+    { label:'S', pen:3, marker:10, dot:5 },
+    { label:'M', pen:6, marker:18, dot:9 },
+    { label:'L', pen:11, marker:30, dot:13 }
+  ];
+
+  const I = {
+    back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+    pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
+    marker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>`,
+    fill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>`,
+    eraser: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>`,
+    undo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`,
+    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`,
+    save: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`
+  };
+
+  let tool = 'pen'; // 'pen' | 'marker' | 'fill' | 'eraser'
+  let color = '#111827';
+  let bgColor = '#ffffff';
+  let sizeIdx = 1;
+  let bgPopOpen = false;
+  let drawing = false;
+  let lastPt = null;
+  let midPt = null;
+  let undoStack = [];
+  let toastTimer = null;
+  const MAX_UNDO = 15;
+
+  const hexToRgb = (hex)=>{
+    const clean = (hex || '#ffffff').replace('#','').trim();
+    const full = clean.length === 3 ? clean.split('').map(c=>c+c).join('') : clean.padEnd(6,'0');
+    const n = parseInt(full.slice(0,6), 16) || 0;
+    return [(n>>16)&255, (n>>8)&255, n&255];
+  };
+
+  const wrap = el('div',{class:'pt-root'});
+
+  // Canvas Stage (transparent drawing layer over solid BG color)
+  const stage = el('div',{class:'pt-stage',style:`background-color:${bgColor}`});
+  const canvas = el('canvas',{class:'pt-canvas'});
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  stage.appendChild(canvas);
+
+  const toast = el('div',{class:'pt-toast'});
+  stage.appendChild(toast);
+
+  const bgPop = el('div',{class:'pt-pop hidden'});
+  bgPop.innerHTML = `<div class="pt-pop-lbl">Pad Background</div>`;
+  const bgRow = el('div',{class:'pt-bg-row'});
+  BG_LIST.forEach(hex=>{
+    const sw = el('button',{type:'button',class:'pt-sw',style:`background:${hex}`,title:hex,onclick:()=>{
+      bgColor = hex;
+      stage.style.backgroundColor = hex;
+      bgPopOpen = false;
+      updateUi();
+      showToast('Background changed');
+    }});
+    sw.dataset.bg = hex;
+    bgRow.appendChild(sw);
+  });
+  const bgPick = el('label',{class:'pt-sw pt-sw-pick',title:'Custom Background'},'+');
+  const bgInp = el('input',{type:'color',value:bgColor});
+  bgInp.oninput = (e)=>{
+    bgColor = e.target.value;
+    stage.style.backgroundColor = bgColor;
+    updateUi();
+  };
+  bgPick.appendChild(bgInp);
+  bgRow.appendChild(bgPick);
+  bgPop.appendChild(bgRow);
+  stage.appendChild(bgPop);
+
+  const showToast = (msg)=>{
+    toast.textContent = msg;
+    toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove('show'), 1800);
+  };
+
+  const mkBtn = (cls, html, title, fn)=>{
+    return el('button',{type:'button',class:cls,title:title,'aria-label':title,onclick:fn},html);
+  };
+
+  // Shared registries so Portrait & Landscape stay synced
+  const allToolBtns = [];
+  const allSizeBtns = [];
+  const allBgDots = [];
+  const allSwBtns = [];
+  const allUndoBtns = [];
+
+  function makeToolCluster(){
+    const box = el('div',{class:'pt-tools'});
+    [['pen','Pen',I.pen],['marker','Marker',I.marker],['fill','Fill',I.fill],['eraser','Eraser',I.eraser]].forEach(([id,lbl,ico])=>{
+      const b = el('button',{type:'button',class:'pt-tool',title:lbl,'aria-label':lbl,onclick:()=>{
+        tool = id;
+        bgPopOpen = false;
+        updateUi();
+      }},`${ico}<span>${lbl}</span>`);
+      b.dataset.tool = id;
+      allToolBtns.push(b);
+      box.appendChild(b);
+    });
+    const bgBtn = el('button',{type:'button',class:'pt-tool',title:'Pad Background','aria-label':'Pad Background',onclick:()=>{
+      bgPopOpen = !bgPopOpen;
+      updateUi();
+    }});
+    const bgDot = el('span',{class:'pt-bg-dot'});
+    allBgDots.push(bgDot);
+    bgBtn.append(bgDot, el('span',{},'BG'));
+    box.appendChild(bgBtn);
+
+    const szBtn = el('button',{type:'button',class:'pt-tool',title:'Brush Size','aria-label':'Brush Size',onclick:()=>{
+      sizeIdx = (sizeIdx + 1) % SIZES.length;
+      bgPopOpen = false;
+      updateUi();
+    }});
+    const szDot = el('span',{class:'pt-sz-dot'});
+    const szLbl = el('span',{class:'pt-sz-lbl'},SIZES[sizeIdx].label);
+    allSizeBtns.push({ dot: szDot, lbl: szLbl });
+    szBtn.append(szDot, szLbl);
+    box.appendChild(szBtn);
+    return box;
+  }
+
+  function makeColorCluster(){
+    const box = el('div',{class:'pt-colors'});
+    PALETTE.forEach(hex=>{
+      const b = el('button',{type:'button',class:'pt-sw',style:`background:${hex}`,title:hex,'aria-label':hex,onclick:()=>{
+        color = hex;
+        if(tool === 'eraser') tool = 'pen';
+        bgPopOpen = false;
+        updateUi();
+      }});
+      b.dataset.col = hex;
+      allSwBtns.push(b);
+      box.appendChild(b);
+    });
+    const custom = el('label',{class:'pt-sw pt-sw-pick',title:'Custom Color'},'+');
+    const cInp = el('input',{type:'color',value:color});
+    cInp.oninput = (e)=>{
+      color = e.target.value;
+      if(tool === 'eraser') tool = 'pen';
+      bgPopOpen = false;
+      updateUi();
+    };
+    custom.appendChild(cInp);
+    box.appendChild(custom);
+    return box;
+  }
+
+  // Portrait: SINGLE slim scrollable TOP nav (Back + all tools + Undo + Delete + Save)
+  const topBar = el('div',{class:'pt-bar pt-top'});
+  const backP = mkBtn('pt-ic', I.back, 'Back', ()=>$('#btnBackHub').click());
+  const undoP = mkBtn('pt-ic', I.undo, 'Undo', ()=>doUndo());
+  const clearP = mkBtn('pt-ic pt-ic-del', I.trash, 'Delete / Clear', ()=>doClear());
+  const saveP = mkBtn('pt-save', `${I.save}<span>Save</span>`, 'Save to Photos', ()=>doSave());
+  allUndoBtns.push(undoP);
+  topBar.append(backP, makeToolCluster(), el('div',{class:'pt-sep'}), undoP, clearP, saveP);
+
+  // Portrait: SINGLE slim scrollable BOTTOM nav (Colors only)
+  const botBar = el('div',{class:'pt-bar pt-bot'});
+  botBar.appendChild(makeColorCluster());
+
+  // Landscape Left Edge Bar (Back + Tools + Undo + Clear + Save)
+  const sideL = el('div',{class:'pt-bar pt-side-l'});
+  const backL = mkBtn('pt-ic', I.back, 'Back', ()=>$('#btnBackHub').click());
+  const undoL = mkBtn('pt-ic', I.undo, 'Undo', ()=>doUndo());
+  const clearL = mkBtn('pt-ic pt-ic-del', I.trash, 'Delete / Clear', ()=>doClear());
+  const saveL = mkBtn('pt-save', `${I.save}<span>Save</span>`, 'Save to Photos', ()=>doSave());
+  allUndoBtns.push(undoL);
+  sideL.append(backL, makeToolCluster(), el('div',{class:'pt-sep'}), undoL, clearL, saveL);
+
+  // Landscape Right Edge Bar (Colors only, full height)
+  const sideR = el('div',{class:'pt-bar pt-side-r'});
+  sideR.appendChild(makeColorCluster());
+
+  wrap.append(sideL, topBar, stage, botBar, sideR);
+  root.appendChild(wrap);
+
+  function updateUi(){
+    allToolBtns.forEach(b=>b.classList.toggle('on', b.dataset.tool === tool));
+    allSwBtns.forEach(b=>b.classList.toggle('on', b.dataset.col.toLowerCase() === color.toLowerCase()));
+    allBgDots.forEach(d=>d.style.backgroundColor = bgColor);
+    const sz = SIZES[sizeIdx];
+    allSizeBtns.forEach(o=>{
+      o.dot.style.width = `${sz.dot}px`;
+      o.dot.style.height = `${sz.dot}px`;
+      o.lbl.textContent = sz.label;
+    });
+    allUndoBtns.forEach(b=>{ b.disabled = undoStack.length === 0; });
+    bgPop.classList.toggle('hidden', !bgPopOpen);
+    bgRow.querySelectorAll('.pt-sw').forEach(sw=>{
+      if(sw.dataset.bg) sw.classList.toggle('on', sw.dataset.bg.toLowerCase() === bgColor.toLowerCase());
+    });
+  }
+
+  function pushUndo(){
+    if(!canvas.width || !canvas.height) return;
+    try{
+      undoStack.push({
+        w: canvas.width,
+        h: canvas.height,
+        data: ctx.getImageData(0, 0, canvas.width, canvas.height)
+      });
+      if(undoStack.length > MAX_UNDO) undoStack.shift();
+      updateUi();
+    }catch{}
+  }
+
+  function doUndo(){
+    if(!undoStack.length) return;
+    const snap = undoStack.pop();
+    if(snap.w === canvas.width && snap.h === canvas.height){
+      ctx.putImageData(snap.data, 0, 0);
+    } else {
+      const tmp = document.createElement('canvas');
+      tmp.width = snap.w; tmp.height = snap.h;
+      tmp.getContext('2d').putImageData(snap.data, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = Math.min(canvas.width / snap.w, canvas.height / snap.h);
+      const dw = snap.w * scale, dh = snap.h * scale;
+      ctx.drawImage(tmp, (canvas.width - dw)/2, (canvas.height - dh)/2, dw, dh);
+    }
+    updateUi();
+  }
+
+  function doClear(){
+    if(!canvas.width || !canvas.height) return;
+    pushUndo();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    showToast('Pad cleared');
+  }
+
+  function doSave(){
+    if(!canvas.width || !canvas.height) return;
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const oc = out.getContext('2d');
+    oc.fillStyle = bgColor;
+    oc.fillRect(0, 0, out.width, out.height);
+    oc.drawImage(canvas, 0, 0);
+    const dataUrl = out.toDataURL('image/png');
+    const fname = `OmniX_Painting_${Date.now()}.png`;
+    const bridge = getNativeBridge();
+    if(bridge && typeof bridge.saveImageToGallery === 'function'){
+      try{
+        const ok = bridge.saveImageToGallery(dataUrl, fname);
+        showToast(ok ? 'Saved to Photos!' : 'Save failed');
+        return;
+      }catch{}
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('Saved to Photos!');
+  }
+
+  // Fast scanline flood fill with 1px under-paint rim to eliminate anti-aliased seams
+  function floodFill(startX, startY, fillHex){
+    const w = canvas.width, h = canvas.height;
+    if(!w || !h) return;
+    const sx = Math.max(0, Math.min(w-1, Math.round(startX)));
+    const sy = Math.max(0, Math.min(h-1, Math.round(startY)));
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const [bgR, bgG, bgB] = hexToRgb(bgColor);
+    const [fR, fG, fB] = hexToRgb(fillHex);
+
+    const visualAt = (i)=>{
+      const a = d[i+3] / 255;
+      return [
+        d[i]*a + bgR*(1-a),
+        d[i+1]*a + bgG*(1-a),
+        d[i+2]*a + bgB*(1-a)
+      ];
+    };
+    const tIdx = (sy * w + sx) * 4;
+    const [tR, tG, tB] = visualAt(tIdx);
+    const tA = d[tIdx+3];
+    if(Math.abs(tR - fR) < 8 && Math.abs(tG - fG) < 8 && Math.abs(tB - fB) < 8 && tA > 240) return;
+
+    const tol = 44;
+    const match = (i)=>{
+      const a = d[i+3] / 255;
+      const r = d[i]*a + bgR*(1-a);
+      const g = d[i+1]*a + bgG*(1-a);
+      const b = d[i+2]*a + bgB*(1-a);
+      return Math.abs(r - tR) <= tol && Math.abs(g - tG) <= tol && Math.abs(b - tB) <= tol;
+    };
+
+    const visited = new Uint8Array(w * h);
+    const stack = [sx, sy];
+    while(stack.length){
+      const y = stack.pop();
+      let x = stack.pop();
+      let p = y * w + x;
+      if(visited[p]) continue;
+      while(x >= 0 && !visited[y*w + x] && match((y*w + x)*4)) x--;
+      x++;
+      let spanUp = false, spanDown = false;
+      while(x < w){
+        p = y * w + x;
+        if(visited[p] || !match(p*4)) break;
+        visited[p] = 1;
+        const i = p * 4;
+        d[i] = fR; d[i+1] = fG; d[i+2] = fB; d[i+3] = 255;
+        if(y > 0){
+          const up = (y-1)*w + x;
+          if(!visited[up] && match(up*4)){
+            if(!spanUp){ stack.push(x, y-1); spanUp = true; }
+          } else spanUp = false;
+        }
+        if(y < h - 1){
+          const dn = (y+1)*w + x;
+          if(!visited[dn] && match(dn*4)){
+            if(!spanDown){ stack.push(x, y+1); spanDown = true; }
+          } else spanDown = false;
+        }
+        x++;
+      }
+    }
+    // Under-paint semi-transparent 1px edge pixels bordering the filled region so strokes blend cleanly
+    for(let y = 0; y < h; y++){
+      const row = y * w;
+      for(let x = 0; x < w; x++){
+        const p = row + x;
+        if(visited[p]) continue;
+        const i = p * 4;
+        if(d[i+3] === 255) continue;
+        const near = (x > 0 && visited[p-1]) || (x < w-1 && visited[p+1]) || (y > 0 && visited[p-w]) || (y < h-1 && visited[p+w]);
+        if(near){
+          const sa = d[i+3] / 255;
+          d[i] = Math.round(d[i]*sa + fR*(1-sa));
+          d[i+1] = Math.round(d[i+1]*sa + fG*(1-sa));
+          d[i+2] = Math.round(d[i+2]*sa + fB*(1-sa));
+          d[i+3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function syncOrientationAndCanvas(){
+    const isLand = window.innerWidth > window.innerHeight;
+    wrap.classList.toggle('is-land', isLand);
+    requestAnimationFrame(()=>{
+      const rect = stage.getBoundingClientRect();
+      const nw = Math.max(100, Math.round(rect.width * Math.min(window.devicePixelRatio || 1, 2)));
+      const nh = Math.max(100, Math.round(rect.height * Math.min(window.devicePixelRatio || 1, 2)));
+      if(canvas.width === nw && canvas.height === nh) return;
+      let prev = null;
+      if(canvas.width > 0 && canvas.height > 0){
+        prev = document.createElement('canvas');
+        prev.width = canvas.width;
+        prev.height = canvas.height;
+        prev.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      canvas.width = nw;
+      canvas.height = nh;
+      if(prev){
+        const scale = Math.min(nw / prev.width, nh / prev.height);
+        const dw = prev.width * scale, dh = prev.height * scale;
+        ctx.drawImage(prev, (nw - dw)/2, (nh - dh)/2, dw, dh);
+      }
+    });
+  }
+
+  const getPos = (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const sx = canvas.width / Math.max(1, rect.width);
+    const sy = canvas.height / Math.max(1, rect.height);
+    return {
+      x: (e.clientX - rect.left) * sx,
+      y: (e.clientY - rect.top) * sy
+    };
+  };
+
+  const applyBrush = ()=>{
+    const dpr = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
+    const spec = SIZES[sizeIdx];
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if(tool === 'eraser'){
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = spec.marker * dpr * 1.15;
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+    } else if(tool === 'marker'){
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = spec.marker * dpr;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = spec.pen * dpr;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+    }
+  };
+
+  const onDown = (e)=>{
+    if(bgPopOpen){ bgPopOpen = false; updateUi(); }
+    const pt = getPos(e);
+    if(tool === 'fill'){
+      pushUndo();
+      floodFill(pt.x, pt.y, color);
+      return;
+    }
+    try{ canvas.setPointerCapture(e.pointerId); }catch{}
+    pushUndo();
+    drawing = true;
+    lastPt = pt;
+    midPt = pt;
+    applyBrush();
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  const onMove = (e)=>{
+    if(!drawing || !lastPt) return;
+    const pt = getPos(e);
+    const newMid = { x: (lastPt.x + pt.x)/2, y: (lastPt.y + pt.y)/2 };
+    applyBrush();
+    ctx.beginPath();
+    ctx.moveTo(midPt.x, midPt.y);
+    ctx.quadraticCurveTo(lastPt.x, lastPt.y, newMid.x, newMid.y);
+    ctx.stroke();
+    lastPt = pt;
+    midPt = newMid;
+  };
+
+  const onUp = (e)=>{
+    if(!drawing) return;
+    drawing = false;
+    lastPt = null;
+    midPt = null;
+    ctx.globalCompositeOperation = 'source-over';
+    try{ canvas.releasePointerCapture(e.pointerId); }catch{}
+  };
+
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  window.addEventListener('resize', syncOrientationAndCanvas);
+  window.addEventListener('orientationchange', syncOrientationAndCanvas);
+
+  updateUi();
+  syncOrientationAndCanvas();
+
+  setCleanup(()=>{
+    if(toastTimer) clearTimeout(toastTimer);
+    canvas.removeEventListener('pointerdown', onDown);
+    canvas.removeEventListener('pointermove', onMove);
+    canvas.removeEventListener('pointerup', onUp);
+    canvas.removeEventListener('pointercancel', onUp);
+    window.removeEventListener('resize', syncOrientationAndCanvas);
+    window.removeEventListener('orientationchange', syncOrientationAndCanvas);
   });
 };
 

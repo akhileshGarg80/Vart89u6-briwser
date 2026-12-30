@@ -630,6 +630,76 @@ class BrowserStore(context: Context) {
         list.add(0, track)
         val trimmed = if (list.size > 30) list.subList(0, 30) else list
         writeTracks("yt_music_recent", trimmed)
+        recordSeenMusicTrackIds(listOf(track.videoId))
+    }
+
+    fun getSeenMusicTrackIds(): Set<String> {
+        val raw = prefs.getString("yt_music_seen_ids_v1", null) ?: return emptySet()
+        val set = LinkedHashSet<String>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val id = arr.optString(i, "").trim()
+                if (id.isNotEmpty()) set.add(id)
+            }
+        } catch (_: Exception) {
+        }
+        return set
+    }
+
+    fun recordSeenMusicTrackIds(ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        val merged = ArrayList<String>()
+        val seen = HashSet<String>()
+        ids.forEach { raw ->
+            val id = raw.trim()
+            if (id.isNotEmpty() && seen.add(id)) merged.add(id)
+        }
+        getSeenMusicTrackIds().forEach { existing ->
+            if (seen.add(existing) && merged.size < 160) merged.add(existing)
+        }
+        val arr = JSONArray()
+        merged.take(160).forEach { arr.put(it) }
+        prefs.edit().putString("yt_music_seen_ids_v1", arr.toString()).apply()
+    }
+
+    fun nextMusicQueryIndex(moodLabel: String, totalQueries: Int): Int {
+        if (totalQueries <= 1) return 0
+        val key = "yt_music_cursor_${moodLabel.trim().lowercase()}"
+        val last = prefs.getInt(key, -1)
+        val next = (last + 1) % totalQueries
+        prefs.edit().putInt(key, next).apply()
+        return next
+    }
+
+    fun getYouTubeSearchHistory(): List<String> {
+        val raw = prefs.getString("yt_search_history_v1", null) ?: return emptyList()
+        val out = mutableListOf<String>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val q = arr.optString(i, "").trim()
+                if (q.isNotEmpty() && out.none { it.equals(q, ignoreCase = true) }) {
+                    out.add(q)
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    fun recordYouTubeSearchQuery(rawQuery: String) {
+        val clean = rawQuery.trim().replace(Regex("\\s+"), " ").take(64)
+        if (clean.length < 2) return
+        val next = mutableListOf(clean)
+        getYouTubeSearchHistory().forEach { existing ->
+            if (!existing.equals(clean, ignoreCase = true) && next.size < 15) {
+                next.add(existing)
+            }
+        }
+        val arr = JSONArray()
+        next.forEach { arr.put(it) }
+        prefs.edit().putString("yt_search_history_v1", arr.toString()).apply()
     }
 
     private fun readTracks(key: String): MutableList<MusicTrack> {

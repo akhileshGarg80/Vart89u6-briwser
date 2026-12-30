@@ -308,24 +308,47 @@ object YouTubeMusicEngine {
         }
     }
 
+    fun feedQueryCount(moodLabel: String, extraSeedQueries: List<String> = emptyList()): Int =
+        buildFeedQueryPool(moodLabel, extraSeedQueries).size
+
+    private fun buildFeedQueryPool(moodLabel: String, extraSeedQueries: List<String>): List<String> {
+        val base = moodSubQueries[moodLabel]
+            ?: listOf(
+                feedMoods.firstOrNull { it.first == moodLabel }?.second
+                    ?: "trending music songs official audio"
+            )
+        if (extraSeedQueries.isEmpty() || moodLabel != "Trending") return base
+        val merged = ArrayList<String>(base.size + extraSeedQueries.size)
+        extraSeedQueries.take(4).forEach { seed ->
+            val clean = seed.trim()
+            if (clean.isNotEmpty()) {
+                val musicSeed = buildMusicQuery(clean)
+                if (merged.none { it.equals(musicSeed, ignoreCase = true) }) {
+                    merged.add(musicSeed)
+                }
+            }
+        }
+        base.forEach { q ->
+            if (merged.none { it.equals(q, ignoreCase = true) }) merged.add(q)
+        }
+        return merged
+    }
+
     /**
      * Infinite feed pagination:
      * 1) Follows YouTube InnerTube continuation tokens for deep scrolling inside the current mood query.
-     * 2) Automatically rotates to the next curated sub-query for that mood once a continuation ends,
-     *    so users can scroll smoothly through 100, 500, 1000+ unique songs without running out.
+     * 2) Automatically rotates to the next curated sub-query (plus personalized YouTube search seeds)
+     *    once a continuation ends, so users always get fresh unique songs on every session.
      */
     fun loadFeedPage(
         moodLabel: String,
         continuationToken: String? = null,
         queryIndex: Int = 0,
         limit: Int = 40,
+        extraSeedQueries: List<String> = emptyList(),
         onResult: (MusicPage) -> Unit
     ) {
-        val queries = moodSubQueries[moodLabel]
-            ?: listOf(
-                feedMoods.firstOrNull { it.first == moodLabel }?.second
-                    ?: "trending music songs official audio"
-            )
+        val queries = buildFeedQueryPool(moodLabel, extraSeedQueries)
         val safeIdx = queryIndex.coerceAtLeast(0) % queries.size
         val activeQuery = queries[safeIdx]
 

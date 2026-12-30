@@ -177,7 +177,18 @@ class TabManager(
         var mappedActive = 0
         tabs.forEachIndexed { idx, tab ->
             if (tab.isIncognito) return@forEachIndexed
-            val effectiveUrl = tab.url.ifBlank { tab.pendingUrl }
+            val liveWebUrl = try {
+                tab.webView.url?.trim().orEmpty()
+            } catch (_: Exception) {
+                ""
+            }
+            val effectiveUrl = when {
+                !tab.isHibernated && liveWebUrl.isNotBlank() && liveWebUrl != "about:blank" && !BrowserStore.isBuiltInAppUrl(tab.url) -> liveWebUrl
+                else -> tab.url.ifBlank { tab.pendingUrl }
+            }
+            if (effectiveUrl.isNotBlank() && effectiveUrl != "about:blank" && !tab.isHibernated) {
+                tab.url = effectiveUrl
+            }
             if (idx == activeIndex) {
                 mappedActive = out.size
             }

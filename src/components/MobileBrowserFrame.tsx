@@ -1325,6 +1325,16 @@ export function MobileBrowserFrame({
                                     </div>
                                   ),
                                 },
+                                painting: {
+                                  id: 'painting',
+                                  label: 'Painting',
+                                  onClick: () => { recordQuickApp('painting'); openHubApp('painting'); },
+                                  node: (
+                                    <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[14px] bg-gradient-to-br from-pink-500 to-orange-500 text-[21px] text-white shadow-md">
+                                      🎨
+                                    </div>
+                                  ),
+                                },
                                 carrom: {
                                   id: 'carrom',
                                   label: 'Carrom',

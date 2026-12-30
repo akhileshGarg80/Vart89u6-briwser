@@ -90,6 +90,8 @@ class YouTubeMusicPlayerController(
     private var feedError: String? = null
     private var feedLoadMoreError: String? = null
     private var feedEmptyStreak: Int = 0
+    private var lastFeedFetchAtMs: Long = 0L
+    private var feedSeedQueries: List<String> = emptyList()
 
     // Search infinite-scroll state
     private val searchTracks: MutableList<MusicTrack> = mutableListOf()
@@ -211,7 +213,11 @@ class YouTubeMusicPlayerController(
         renderActiveTab()
         onVisibilityChanged()
 
-        if (!hasLoadedInitialFeed) {
+        val now = System.currentTimeMillis()
+        val staleFeed = hasLoadedInitialFeed &&
+            (now - lastFeedFetchAtMs) > 120_000L &&
+            !(isPlaying && queueSource == QueueSource.FEED)
+        if (!hasLoadedInitialFeed || staleFeed) {
             hasLoadedInitialFeed = true
             fetchFeed(activeMood)
         }
@@ -1126,6 +1132,22 @@ class YouTubeMusicPlayerController(
         }
     }
 
+    private fun prioritizeFreshTracks(tracks: List<MusicTrack>, previouslySeen: Set<String>): List<MusicTrack> {
+        if (tracks.isEmpty()) return tracks
+        val fresh = ArrayList<MusicTrack>()
+        val seen = ArrayList<MusicTrack>()
+        tracks.forEach { t ->
+            if (previouslySeen.contains(t.videoId)) seen.add(t) else fresh.add(t)
+        }
+        val rng = java.util.Random(System.nanoTime())
+        if (fresh.size > 1) java.util.Collections.shuffle(fresh, rng)
+        if (seen.size > 1) java.util.Collections.shuffle(seen, rng)
+        val merged = ArrayList<MusicTrack>(tracks.size)
+        merged.addAll(fresh)
+        merged.addAll(seen)
+        return merged
+    }
+
     private fun fetchFeed(mood: String) {
         val gen = ++feedGeneration
         isLoadingFeed = true
@@ -1135,17 +1157,32 @@ class YouTubeMusicPlayerController(
         feedTracks.clear()
         feedSeenIds.clear()
         feedContinuationToken = null
-        feedQueryIndex = 0
+        feedSeedQueries = if (mood == "Trending") store.getYouTubeSearchHistory() else emptyList()
+        val poolSize = YouTubeMusicEngine.feedQueryCount(mood, feedSeedQueries)
+        val startQueryIdx = store.nextMusicQueryIndex(mood, poolSize)
+        feedQueryIndex = startQueryIdx
         feedHasMore = true
         feedEmptyStreak = 0
+        lastFeedFetchAtMs = System.currentTimeMillis()
+        val previouslySeen = store.getSeenMusicTrackIds()
         if (activeTab == MusicTab.FEED) {
             listRecyclerView.scrollToPosition(0)
             renderActiveTab()
         }
-        YouTubeMusicEngine.loadFeedPage(mood, continuationToken = null, queryIndex = 0, limit = 40) { page ->
+        YouTubeMusicEngine.loadFeedPage(
+            moodLabel = mood,
+            continuationToken = null,
+            queryIndex = startQueryIdx,
+            limit = 40,
+            extraSeedQueries = feedSeedQueries
+        ) { page ->
             if (gen != feedGeneration) return@loadFeedPage
             isLoadingFeed = false
-            val added = appendUniqueTracks(feedTracks, feedSeenIds, page.tracks)
+            val ordered = prioritizeFreshTracks(page.tracks, previouslySeen)
+            val added = appendUniqueTracks(feedTracks, feedSeenIds, ordered)
+            if (feedTracks.isNotEmpty()) {
+                store.recordSeenMusicTrackIds(feedTracks.take(18).map { it.videoId })
+            }
             feedContinuationToken = page.continuationToken
             feedQueryIndex = page.nextQueryIndex
             feedHasMore = page.hasMore
@@ -1173,7 +1210,8 @@ class YouTubeMusicPlayerController(
             moodLabel = mood,
             continuationToken = feedContinuationToken,
             queryIndex = feedQueryIndex,
-            limit = 40
+            limit = 40,
+            extraSeedQueries = feedSeedQueries
         ) { page ->
             if (gen != feedGeneration) return@loadFeedPage
             isLoadingMoreFeed = false
@@ -1326,7 +1364,7 @@ class YouTubeMusicPlayerController(
     }
 
     private fun currentFeedHeaderLabel(): String =
-        "$activeMood · ${feedTracks.size} songs"
+        if (activeMood == "Trending") "Fresh Picks · ${feedTracks.size} songs" else "$activeMood · ${feedTracks.size} songs"
 
     private fun currentSearchHeaderLabel(): String =
         "Results · \"$lastSearchQuery\" (${searchTracks.size})"
@@ -1409,16 +1447,16 @@ class YouTubeMusicPlayerController(
                     return
                 }
                 hideEmpty()
+                listItems.add(ListItem.Header(currentFeedHeaderLabel()))
+                feedTracks.forEachIndexed { idx, track ->
+                    listItems.add(ListItem.TrackRow(track, feedTracks, idx, QueueSource.FEED))
+                }
                 val recent = store.getRecentMusicTracks().take(6)
                 if (recent.isNotEmpty() && activeMood == "Trending") {
                     listItems.add(ListItem.Header("Recently Played"))
                     recent.forEachIndexed { idx, track ->
                         listItems.add(ListItem.TrackRow(track, recent, idx, QueueSource.RECENT))
                     }
-                }
-                listItems.add(ListItem.Header(currentFeedHeaderLabel()))
-                feedTracks.forEachIndexed { idx, track ->
-                    listItems.add(ListItem.TrackRow(track, feedTracks, idx, QueueSource.FEED))
                 }
                 buildCurrentFooter()?.let { listItems.add(it) }
             }

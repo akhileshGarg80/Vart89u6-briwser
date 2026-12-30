@@ -660,6 +660,7 @@ class MainActivity : AppCompatActivity() {
             showLockOverlay(LockMode.UNLOCK)
         }
         AppLockService.syncState(this, store)
+        prewarmBrowserNetwork()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -1777,9 +1778,67 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    private fun prewarmBrowserNetwork() {
+        Thread {
+            val hosts = arrayOf(
+                "m.youtube.com",
+                "www.youtube.com",
+                "youtubei.googleapis.com",
+                "i.ytimg.com",
+                "www.google.com"
+            )
+            hosts.forEach { host ->
+                try {
+                    java.net.InetAddress.getByName(host)
+                } catch (_: Exception) {
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "OmniX-DnsWarm"
+            start()
+        }
+    }
+
+    private fun flushAllCookies() {
+        try {
+            CookieManager.getInstance().flush()
+        } catch (_: Exception) {
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            try {
+                val profileStore = ProfileStore.getInstance()
+                val seen = HashSet<String>()
+                store.getAccountGroups().forEach { grp ->
+                    val safe = safeProfileName(grp.profileId)
+                    if (safe != "default" && seen.add(safe)) {
+                        try {
+                            profileStore.getOrCreateProfile(safe).cookieManager.flush()
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun captureYouTubeSearchFromUrl(url: String?) {
+        if (url.isNullOrBlank() || !AdBlockEngine.isYouTubeHost(url)) return
+        try {
+            val uri = Uri.parse(url)
+            val q = uri.getQueryParameter("search_query")?.trim().orEmpty()
+            if (q.length >= 2) {
+                store.recordYouTubeSearchQuery(q)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         persistOpenTabs(flush = true)
+        flushAllCookies()
         if (::ytMusicController.isInitialized && ytMusicController.isPlaying) {
             ytMusicController.onHostPause()
             val track = ytMusicController.currentTrack
@@ -1795,11 +1854,13 @@ class MainActivity : AppCompatActivity() {
         if (!hasMusicActive) {
             stopBackgroundService()
         }
-        // Keep all open tabs (chat / Gmail / OTP) awake so messages arrive even in background tabs
+        // Keep active & warm tabs (chat / Gmail / OTP) awake without waking hibernated ones
         tabManager.tabs.forEach { t ->
-            try {
-                t.webView.onResume()
-            } catch (_: Exception) {
+            if (!t.isHibernated && t.pendingUrl.isBlank()) {
+                try {
+                    t.webView.onResume()
+                } catch (_: Exception) {
+                }
             }
         }
         try {
@@ -1819,6 +1880,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         persistOpenTabs(flush = true)
+        flushAllCookies()
         val hasActivePage = !tabManager.activeTab?.url.isNullOrBlank() &&
             tabManager.activeTab?.url != "about:blank" &&
             !BrowserStore.isBuiltInAppUrl(tabManager.activeTab?.url)
@@ -2039,8 +2101,9 @@ class MainActivity : AppCompatActivity() {
         settings.javaScriptCanOpenWindowsAutomatically = false
 
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        settings.cacheMode = WebSettings.LOAD_DEFAULT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            settings.offscreenPreRaster = false
+            settings.offscreenPreRaster = true
         }
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         if (store.desktopMode) {
@@ -2049,12 +2112,15 @@ class MainActivity : AppCompatActivity() {
 
         if (!appliedIsolatedProfile) {
             try {
-                CookieManager.getInstance().setAcceptThirdPartyCookies(webView, !isIncognito)
+                val cm = CookieManager.getInstance()
+                cm.setAcceptCookie(!isIncognito)
+                cm.setAcceptThirdPartyCookies(webView, !isIncognito)
             } catch (_: Exception) {
             }
         }
 
-        if (store.adBlockEnabled && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        val hasDocStartScript = store.adBlockEnabled && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        if (hasDocStartScript) {
             try {
                 WebViewCompat.addDocumentStartJavaScript(
                     webView,
@@ -2075,7 +2141,7 @@ class MainActivity : AppCompatActivity() {
                         val original = uri.toString()
                         val forcedDesktop = toDesktopUrl(original)
                         if (forcedDesktop != original) {
-                            view?.loadUrl(forcedDesktop, mapOf("Cache-Control" to "no-cache"))
+                            view?.loadUrl(forcedDesktop)
                             return true
                         }
                     }
@@ -2096,6 +2162,20 @@ class MainActivity : AppCompatActivity() {
                 return super.shouldInterceptRequest(view, request)
             }
 
+            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (url.isNullOrBlank() || url == "about:blank") return
+                val tab = tabManager.tabs.find { it.webView === view }
+                if (tab != null && !BrowserStore.isBuiltInAppUrl(tab.url)) {
+                    tab.url = url
+                    tab.showingHome = false
+                    if (!tab.isIncognito) {
+                        captureYouTubeSearchFromUrl(url)
+                        persistOpenTabs()
+                    }
+                }
+            }
+
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 // CRITICAL FIX: Never let about:blank overwrite a tab's real URL or title!
                 if (url.isNullOrBlank() || url == "about:blank") return
@@ -2103,11 +2183,12 @@ class MainActivity : AppCompatActivity() {
                 if (tab != null) {
                     tab.url = url
                     tab.showingHome = false
+                    if (!tab.isIncognito) captureYouTubeSearchFromUrl(url)
                     if (tab.isDesktopMode) {
                         view?.evaluateJavascript(DESKTOP_VIEWPORT_JS, null)
                     }
                 }
-                if (store.adBlockEnabled && AdBlockEngine.isYouTubeHost(url)) {
+                if (store.adBlockEnabled && !hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                     view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                 }
                 if (store.backgroundPlayEnabled) {
@@ -2125,9 +2206,9 @@ class MainActivity : AppCompatActivity() {
                 if (tab?.isDesktopMode == true) {
                     view?.evaluateJavascript(DESKTOP_VIEWPORT_JS, null)
                 }
-                if (store.adBlockEnabled) {
+                if (store.adBlockEnabled && (!hasDocStartScript || !AdBlockEngine.isYouTubeHost(url))) {
                     view?.evaluateJavascript(AdBlockEngine.cosmeticFilterJs, null)
-                    if (AdBlockEngine.isYouTubeHost(url)) {
+                    if (!hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                         view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                     }
                 }
@@ -2148,16 +2229,18 @@ class MainActivity : AppCompatActivity() {
                         tab.title = FaviconLoader.hostOf(url).ifBlank { url }
                     }
                     if (!tab.isIncognito) {
+                        captureYouTubeSearchFromUrl(url)
                         store.addHistory(tab.title, tab.url)
                         persistOpenTabs()
+                        flushAllCookies()
                     }
                     if (tab.isDesktopMode) {
                         view?.evaluateJavascript(DESKTOP_VIEWPORT_JS, null)
                     }
                 }
-                if (store.adBlockEnabled) {
+                if (store.adBlockEnabled && (!hasDocStartScript || !AdBlockEngine.isYouTubeHost(url))) {
                     view?.evaluateJavascript(AdBlockEngine.cosmeticFilterJs, null)
-                    if (AdBlockEngine.isYouTubeHost(url)) {
+                    if (!hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                         view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                     }
                 }
@@ -4388,6 +4471,10 @@ class MainActivity : AppCompatActivity() {
                 store.recordRecentQuickApp("notes")
                 openBuiltInApp(BrowserStore.APP_URI_TURBO_NOTES)
             },
+            DockTile("painting", "Painting", null, "#EC4899", "#F97316", null, null, "🎨") {
+                store.recordRecentQuickApp("painting")
+                openExploreHub("painting")
+            },
             DockTile("calc", "Calc", BrowserStore.APP_URI_TURBO_CALC, "#6366F1", "#312E81", R.drawable.ic_turbo_calc) {
                 store.recordRecentQuickApp("calc")
                 openBuiltInApp(BrowserStore.APP_URI_TURBO_CALC)
@@ -5576,6 +5663,62 @@ class MainActivity : AppCompatActivity() {
                 fun stopSpeak() {
                     runOnUiThread {
                         try { kidsTts?.stop() } catch (_: Exception) {}
+                    }
+                }
+
+                @JavascriptInterface
+                fun saveImageToGallery(base64DataUrl: String?, fileName: String?): Boolean {
+                    val raw = base64DataUrl?.trim().orEmpty()
+                    if (raw.isEmpty()) return false
+                    return try {
+                        val b64 = if (raw.contains(",")) raw.substringAfter(",") else raw
+                        val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                        val cleanName = (fileName?.trim().orEmpty()
+                            .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                            .ifEmpty { "OmniX_Painting_${System.currentTimeMillis()}.png" })
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            val values = android.content.ContentValues().apply {
+                                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, cleanName)
+                                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                                put(
+                                    android.provider.MediaStore.Images.Media.RELATIVE_PATH,
+                                    "${android.os.Environment.DIRECTORY_PICTURES}/OmniXPainting"
+                                )
+                                put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+                            }
+                            val resolver = applicationContext.contentResolver
+                            val uri = resolver.insert(
+                                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                                values
+                            ) ?: return false
+                            resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                            values.clear()
+                            values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
+                            resolver.update(uri, values, null, null)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            val dir = java.io.File(
+                                android.os.Environment.getExternalStoragePublicDirectory(
+                                    android.os.Environment.DIRECTORY_PICTURES
+                                ),
+                                "OmniXPainting"
+                            )
+                            if (!dir.exists()) dir.mkdirs()
+                            val file = java.io.File(dir, cleanName)
+                            java.io.FileOutputStream(file).use { it.write(bytes) }
+                            android.media.MediaScannerConnection.scanFile(
+                                applicationContext,
+                                arrayOf(file.absolutePath),
+                                arrayOf("image/png"),
+                                null
+                            )
+                        }
+                        runOnUiThread {
+                            Toast.makeText(this@MainActivity, "Saved to Photos!", Toast.LENGTH_SHORT).show()
+                        }
+                        true
+                    } catch (_: Exception) {
+                        false
                     }
                 }
 

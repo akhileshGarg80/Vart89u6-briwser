@@ -139,15 +139,24 @@ object AdBlockEngine {
         return lower.contains("youtube.com") || lower.contains("youtu.be")
     }
 
+    private fun isBlockedHost(rawHost: String): Boolean {
+        var idx = 0
+        var candidate = rawHost
+        while (true) {
+            if (blockedHosts.contains(candidate)) return true
+            val dot = rawHost.indexOf('.', idx)
+            if (dot < 0 || dot >= rawHost.length - 1) return false
+            idx = dot + 1
+            candidate = rawHost.substring(idx)
+        }
+    }
+
     fun shouldBlock(request: WebResourceRequest?): Boolean {
         if (request == null || request.isForMainFrame) return false
         val uri = request.url ?: return false
         val host = uri.host?.lowercase() ?: return false
 
-        val hostBlocked = blockedHosts.any { blocked ->
-            host == blocked || host.endsWith(".$blocked")
-        }
-        if (hostBlocked) {
+        if (isBlockedHost(host)) {
             blockedCount += 1
             return true
         }
@@ -285,7 +294,8 @@ object AdBlockEngine {
                             return Promise.resolve(new Response('', { status: 204 }));
                         }
                         return origFetch.apply(this, arguments).then(function(res) {
-                            if (res && res.ok && /\/youtubei\/v1\/(player|next|browse|search)/i.test(urlStr)) {
+                            // Only rewrite tiny /player payloads so multi-MB browse/search/next responses stream at full native speed!
+                            if (res && res.ok && /\/youtubei\/v1\/player\b/i.test(urlStr)) {
                                 return res.clone().json().then(function(data) {
                                     stripAdsObj(data);
                                     return new Response(JSON.stringify(data), {
@@ -370,19 +380,29 @@ object AdBlockEngine {
                 } catch (e) {}
             }
 
-            // Instant MutationObserver reaction (<16ms) instead of slow polling!
+            // Throttled MutationObserver (max 1 check per frame) so YouTube scrolling stays silky smooth
             try {
-                var mo = new MutationObserver(cleanYouTubeAds);
+                var moScheduled = false;
+                var mo = new MutationObserver(function() {
+                    if (moScheduled) return;
+                    moScheduled = true;
+                    var run = function() {
+                        moScheduled = false;
+                        cleanYouTubeAds();
+                    };
+                    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+                    else setTimeout(run, 100);
+                });
                 var attach = function() {
-                    var target = document.querySelector('#movie_player, .html5-video-player') || document.documentElement;
+                    var target = document.querySelector('#movie_player, .html5-video-player') || document.body || document.documentElement;
                     if (target) mo.observe(target, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
                 };
-                if (document.documentElement) attach();
+                if (document.body || document.documentElement) attach();
                 else document.addEventListener('DOMContentLoaded', attach, { once: true });
             } catch (e) {}
 
             cleanYouTubeAds();
-            setInterval(cleanYouTubeAds, 220);
+            setInterval(cleanYouTubeAds, 500);
         })();
     """.trimIndent()
 
