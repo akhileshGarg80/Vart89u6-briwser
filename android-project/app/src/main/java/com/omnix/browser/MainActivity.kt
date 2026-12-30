@@ -353,6 +353,36 @@ class MainActivity : AppCompatActivity() {
     private var dockDownTime = 0L
     private val dockLocation = IntArray(2)
     private val dockRect = android.graphics.Rect()
+    // YouTube Full-Screen Bottom-Zone Hold-to-Home (0.25s hold anywhere in bottom ~72dp)
+    private var ytBottomHoldActive = false
+    private var ytBottomHoldTriggered = false
+    private var ytBottomDownRawX = 0f
+    private var ytBottomDownRawY = 0f
+    private var ytBottomDownTime = 0L
+    private val ytBottomHoldTriggerRunnable = Runnable {
+        if (!ytBottomHoldActive || !isYouTubeFullscreenActive()) return@Runnable
+        ytBottomHoldTriggered = true
+        ytBottomHoldActive = false
+
+        val cancelEvent = MotionEvent.obtain(
+            ytBottomDownTime,
+            android.os.SystemClock.uptimeMillis(),
+            MotionEvent.ACTION_CANCEL,
+            ytBottomDownRawX,
+            ytBottomDownRawY,
+            0
+        )
+        super.dispatchTouchEvent(cancelEvent)
+        cancelEvent.recycle()
+
+        val active = tabManager.activeTab ?: return@Runnable
+        window.decorView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        // Minimize YouTube straight to Main Home Screen while keeping it alive & playing in background
+        tabManager.captureActiveSnapshot()
+        active.showingHome = true
+        persistOpenTabs()
+        syncUi()
+    }
 
     // 3x3 Pattern App Lock Overlay
     private enum class LockMode { UNLOCK, SET_PATTERN, CONFIRM_PATTERN, VERIFY_TO_DISABLE, VERIFY_TO_CHANGE }
@@ -496,6 +526,7 @@ class MainActivity : AppCompatActivity() {
             audioHost = findViewById(R.id.musicAudioHost),
             miniPlayerContainer = findViewById(R.id.musicMiniPlayerContainer),
             hasWallpaperProvider = { hasActiveWallpaper },
+            canShowExternalMiniPlayer = { isOnMainHomeScreen() },
             onVisibilityChanged = {
                 val ytIdx = tabManager.findYtMusicTabIndex()
                 if (ytIdx in tabManager.tabs.indices && !ytMusicController.isOpen) {
@@ -1213,14 +1244,97 @@ class MainActivity : AppCompatActivity() {
         return dockRect.contains(rawX.toInt(), rawY.toInt())
     }
 
+    private fun isOnMainHomeScreen(): Boolean {
+        if (isRecentsOpen || isSettingsOpen || isAppsHubOpen || isExploreOpen || isLockOverlayOpen) return false
+        if (::ytMusicController.isInitialized && ytMusicController.isOpen) return false
+        if (::turboSaverController.isInitialized && turboSaverController.isOpen) return false
+        if (::examStudioController.isInitialized && examStudioController.isOpen) return false
+        if (::instaStoryController.isInitialized && instaStoryController.isOpen) return false
+        val active = tabManager.activeTab ?: return true
+        val hasRealUrl = active.url.isNotBlank() && active.url != "about:blank" && !BrowserStore.isBuiltInAppUrl(active.url)
+        return active.showingHome || !hasRealUrl
+    }
+
+    private fun isYouTubeFullscreenActive(): Boolean {
+        if (isRecentsOpen || isSettingsOpen || isAppsHubOpen || isExploreOpen || isLockOverlayOpen) return false
+        if (customFullscreenView != null) return false
+        if (::ytMusicController.isInitialized && ytMusicController.isOpen) return false
+        if (::turboSaverController.isInitialized && turboSaverController.isOpen) return false
+        if (::examStudioController.isInitialized && examStudioController.isOpen) return false
+        if (::instaStoryController.isInitialized && instaStoryController.isOpen) return false
+        val active = tabManager.activeTab ?: return false
+        return !active.showingHome && AdBlockEngine.isYouTubeHost(active.url)
+    }
+
+    private fun isInsideYouTubeBottomHoldZone(rawY: Float): Boolean {
+        val totalH = window.decorView.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        return rawY >= (totalH - dp(72))
+    }
+
+    private fun startYtBottomHold(rawX: Float, rawY: Float, downTime: Long) {
+        ytBottomHoldActive = true
+        ytBottomHoldTriggered = false
+        ytBottomDownRawX = rawX
+        ytBottomDownRawY = rawY
+        ytBottomDownTime = downTime
+        uiHandler.removeCallbacks(ytBottomHoldTriggerRunnable)
+        uiHandler.postDelayed(ytBottomHoldTriggerRunnable, YT_BOTTOM_HOLD_HOME_MS)
+    }
+
+    private fun cancelYtBottomHold() {
+        ytBottomHoldActive = false
+        uiHandler.removeCallbacks(ytBottomHoldTriggerRunnable)
+    }
+
     /**
      * Intercepts ALL touches at the Activity level BEFORE any child view sees them.
-     * Guarantees that holding ANYWHERE on the bottom nav dock (Menu, Tabs, Search bar, Refresh, Home,
-     * gaps, or outer margins) for 0.25 seconds ALWAYS opens the Recent Tabs switcher — no exceptions.
+     * - On normal screens: holding ANYWHERE on the bottom nav dock for 0.25s opens Recent Tabs.
+     * - In full-screen YouTube: holding ANYWHERE in the bottom ~72dp strip for 0.25s
+     *   (even when YouTube's own bottom bar is auto-hidden) minimizes YouTube straight to
+     *   OmniX Home while keeping YouTube playing/alive in the background.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (isLockOverlayOpen) {
+            cancelYtBottomHold()
             return super.dispatchTouchEvent(ev)
+        }
+        if (isYouTubeFullscreenActive()) {
+            cancelDockHold()
+            dockSwipeCandidate = false
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (isInsideYouTubeBottomHoldZone(ev.rawY)) {
+                        startYtBottomHold(ev.rawX, ev.rawY, ev.downTime)
+                    } else {
+                        cancelYtBottomHold()
+                    }
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (ytBottomHoldActive) {
+                        val moved = abs(ev.rawX - ytBottomDownRawX) > dp(18) ||
+                            abs(ev.rawY - ytBottomDownRawY) > dp(18)
+                        if (moved) cancelYtBottomHold()
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    val wasTriggered = ytBottomHoldTriggered
+                    cancelYtBottomHold()
+                    if (wasTriggered) {
+                        ytBottomHoldTriggered = false
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    cancelYtBottomHold()
+                }
+            }
+            return super.dispatchTouchEvent(ev)
+        } else if (ytBottomHoldActive || ytBottomHoldTriggered) {
+            cancelYtBottomHold()
+            if (ev.actionMasked == MotionEvent.ACTION_UP && ytBottomHoldTriggered) {
+                ytBottomHoldTriggered = false
+                return true
+            }
         }
         if (!isRecentsOpen) {
             when (ev.actionMasked) {
@@ -2787,6 +2901,21 @@ class MainActivity : AppCompatActivity() {
             else -> site.profileLabel
         }
         val siteProfile = safeProfileName(resolvedProfileId)
+        if (AdBlockEngine.isYouTubeHost(rawTarget)) {
+            val existingYtIdx = tabManager.tabs.indexOfLast {
+                !it.isIncognito &&
+                    AdBlockEngine.isYouTubeHost(it.url.ifBlank { it.pendingUrl }) &&
+                    safeProfileName(it.profileId) == siteProfile
+            }
+            if (existingYtIdx >= 0) {
+                tabManager.switchTo(existingYtIdx)
+                tabManager.tabs[existingYtIdx].showingHome = false
+                persistOpenTabs()
+                urlInput.clearFocus()
+                syncUi()
+                return
+            }
+        }
         val active = tabManager.activeTab
         val activeIsEmptyBlank = active != null &&
             !active.isIncognito &&
@@ -2890,9 +3019,10 @@ class MainActivity : AppCompatActivity() {
         val examOpen = ::examStudioController.isInitialized && examStudioController.isOpen
         val storyOpen = ::instaStoryController.isInitialized && instaStoryController.isOpen
         val isP2pAppActive = showWeb && BrowserStore.isP2pChatUrl(active?.url)
+        val isYouTubeAppActive = showWeb && AdBlockEngine.isYouTubeHost(active?.url)
         val overlayCovering = isRecentsOpen || isSettingsOpen || isAppsHubOpen || isExploreOpen || musicOpen || saverOpen || examOpen || storyOpen
         homeScreen.visibility = if (showWeb || overlayCovering) View.GONE else View.VISIBLE
-        bottomDockOuter.visibility = if (overlayCovering || isP2pAppActive) View.GONE else View.VISIBLE
+        bottomDockOuter.visibility = if (overlayCovering || isP2pAppActive || isYouTubeAppActive) View.GONE else View.VISIBLE
         webViewContainer.visibility = if (showWeb && !overlayCovering) View.VISIBLE else if (showWeb) View.INVISIBLE else View.GONE
         val isCosmicSimpleHome = !isLightUi() &&
             (store.homeTemplate == BrowserStore.TEMPLATE_SIMPLE || store.homeTemplate == BrowserStore.TEMPLATE_CLEAN_GRID) &&
@@ -2913,7 +3043,7 @@ class MainActivity : AppCompatActivity() {
         btnPageMenu.visibility = if (showWeb && !overlayCovering) View.VISIBLE else View.GONE
         btnPageMenu.setColorFilter(uiTextPrimary())
         if (::ytMusicController.isInitialized) {
-            if (overlayCovering) {
+            if (overlayCovering || showWeb) {
                 findViewById<FrameLayout>(R.id.musicMiniPlayerContainer).visibility = View.GONE
             } else {
                 ytMusicController.updateExternalMiniPlayer()
@@ -7424,6 +7554,7 @@ class MainActivity : AppCompatActivity() {
         const val REQUEST_READ_AUDIO = 2002
         private const val REQUEST_LOCATION = 2003
         private const val HOLD_OPEN_TABS_MS = 250L
+        private const val YT_BOTTOM_HOLD_HOME_MS = 250L
         private const val HOLD_VISUAL_DELAY_MS = 60L
         private const val APP_DRAG_HOLD_MS = 250L
         private const val RECENTS_LIVE_REFRESH_MS = 900L

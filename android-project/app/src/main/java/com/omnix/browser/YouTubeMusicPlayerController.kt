@@ -55,7 +55,8 @@ class YouTubeMusicPlayerController(
     private val hasWallpaperProvider: () -> Boolean,
     private val onVisibilityChanged: () -> Unit,
     private val onTrackStateChanged: (track: MusicTrack?, isPlaying: Boolean) -> Unit,
-    private val onRequestNotificationPermission: () -> Unit
+    private val onRequestNotificationPermission: () -> Unit,
+    private val canShowExternalMiniPlayer: () -> Boolean = { true }
 ) {
 
     enum class MusicTab { FEED, SEARCH, LIKES }
@@ -2019,7 +2020,7 @@ class YouTubeMusicPlayerController(
 
     fun updateExternalMiniPlayer() {
         val track = currentTrack
-        val shouldShow = !isOpen && track != null
+        val shouldShow = !isOpen && track != null && canShowExternalMiniPlayer()
         if (!shouldShow) {
             miniPlayerContainer.visibility = View.GONE
             return
