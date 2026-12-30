@@ -1762,7 +1762,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#9d144a','#166534','#b58300','#1e40af'],
       yardCols:['#dc749e','#52ad78','#e5cb68','#5b8cd1'],
       yardDark:['#be4a79','#3a9160','#c9ad40','#4272b8'],
-      laneCols:['#e592b3','#72bf92','#ecd782','#7aa3db'],
+      laneCols:['#f5cedd','#c8ebd5','#faefb8','#cbdefa'],
       pawnCols:['#c2185b','#15803d','#e5a800','#1d4ed8'],
       pawnDark:['#c2185b','#15803d','#e5a800','#1d4ed8'],
       pawnHi:['#c2185b','#15803d','#e5a800','#1d4ed8'],
@@ -1780,7 +1780,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#9d144a','#047857','#b58300','#1e40af'],
       yardCols:['#d9729a','#3fa884','#e5cb68','#588fd1'],
       yardDark:['#bd4a78','#2b8c6b','#c9ad40','#3f74b5'],
-      laneCols:['#e390b0','#64bb9e','#ecd782','#78a6db'],
+      laneCols:['#f4cede','#c0e8d7','#faefb8','#cae0fa'],
       pawnCols:['#c2185b','#059669','#e5a800','#1d4ed8'],
       pawnDark:['#c2185b','#059669','#e5a800','#1d4ed8'],
       pawnHi:['#c2185b','#059669','#e5a800','#1d4ed8'],
@@ -1798,7 +1798,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#9d144a','#14532d','#b58300','#1e3a8a'],
       yardCols:['#cf6c92','#4d9968','#dec15b','#547fb8'],
       yardDark:['#b34570','#387d51','#c2a43c','#3f679c'],
-      laneCols:['#db8eae','#6fad84','#e5ce7a','#7499c7'],
+      laneCols:['#f2ccd9','#c4e6ce','#f6e9b2','#c6d8f2'],
       pawnCols:['#c2185b','#15803d','#e5a800','#1d4ed8'],
       pawnDark:['#c2185b','#15803d','#e5a800','#1d4ed8'],
       pawnHi:['#c2185b','#15803d','#e5a800','#1d4ed8'],
@@ -1816,7 +1816,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#9d144a','#065f46','#b58300','#1e3a8a'],
       yardCols:['#d4749c','#4c9e8d','#dfc466','#5b85bf'],
       yardDark:['#b54d78','#388273','#c4a845','#426aa3'],
-      laneCols:['#df93b3','#70b3a5','#e8d386','#7ba0cf'],
+      laneCols:['#f2d2df','#c5e6df','#f7ecc0','#cbdcf2'],
       pawnCols:['#c2185b','#047857','#e5a800','#1d4ed8'],
       pawnDark:['#c2185b','#047857','#e5a800','#1d4ed8'],
       pawnHi:['#c2185b','#047857','#e5a800','#1d4ed8'],
@@ -1834,7 +1834,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#9d144a','#0f766e','#b58300','#1e3a8a'],
       yardCols:['#d66a94','#3ea69d','#dfc35e','#4a85c7'],
       yardDark:['#b54572','#28857d','#c4a63c','#366aa8'],
-      laneCols:['#e28dae','#63bab3','#e8d380','#6d9fd4'],
+      laneCols:['#f3cedc','#bce6e1','#f7ecc0','#c4dbf2'],
       pawnCols:['#c2185b','#0d9488','#e5a800','#1d4ed8'],
       pawnDark:['#c2185b','#0d9488','#e5a800','#1d4ed8'],
       pawnHi:['#c2185b','#0d9488','#e5a800','#1d4ed8'],
@@ -1852,7 +1852,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#be185d','#059669','#ca8a04','#2563eb'],
       yardCols:['#9d2d66','#1d6e55','#8a691b','#26528f'],
       yardDark:['#7a1e4d','#134d3b','#634a11','#1a3a66'],
-      laneCols:['#b8407c','#268567','#a17c24','#3266ad'],
+      laneCols:['#4f1f3a','#134638','#4f3d14','#1b355c'],
       pawnCols:['#ec4899','#10b981','#eab308','#3b82f6'],
       pawnDark:['#ec4899','#10b981','#eab308','#3b82f6'],
       pawnHi:['#ec4899','#10b981','#eab308','#3b82f6'],
@@ -1870,7 +1870,7 @@ HANDLERS.ludo = (root)=>{
       colsDark:['#ad1457','#15803d','#ca8a04','#1d4ed8'],
       yardCols:['#e91e63','#16a34a','#eab308','#2563eb'],
       yardDark:['#c2185b','#15803d','#ca8a04','#1d4ed8'],
-      laneCols:['#e91e63','#16a34a','#eab308','#2563eb'],
+      laneCols:['#fbd0df','#c3edd2','#fcf0b5','#c7dffb'],
       pawnCols:['#d81b60','#16a34a','#eab308','#2563eb'],
       pawnDark:['#d81b60','#16a34a','#eab308','#2563eb'],
       pawnHi:['#d81b60','#16a34a','#eab308','#2563eb'],
@@ -2675,34 +2675,35 @@ HANDLERS.ludo = (root)=>{
       c.restore();
     }
 
-    // Soft flat contact shadow strictly beneath the pawn base (never darkens edges/top!)
+    // Soft contact shadow strictly beneath the pawn base so it lifts cleanly off every road tile
     c.save();
-    c.fillStyle = 'rgba(0,0,0,.22)';
+    c.fillStyle = 'rgba(0,0,0,.30)';
     c.beginPath();
-    c.ellipse(x, y+r*0.56, r*(isFlying?0.58:0.84), r*0.32, 0, 0, Math.PI*2);
+    c.ellipse(x, y+r*0.48, r*(isFlying?0.62:0.86), r*0.30, 0, 0, Math.PI*2);
     c.fill();
 
-    // Clean pure single-color teardrop/chess-pawn silhouette (ZERO blackness or dark rim!)
+    // Bold pure-color teardrop/chess-pawn silhouette with crisp white outer border so gotis POP on every road!
     const py = y - bounce;
-    const headY = py - r*0.36;
+    const headY = py - r*0.34;
     c.beginPath();
-    c.moveTo(x - r*0.78, py + r*0.34);
-    c.quadraticCurveTo(x - r*0.65, py - r*0.1, x - r*0.49, headY + r*0.1);
-    c.arc(x, headY, r*0.73, Math.PI*0.84, Math.PI*0.16, false);
-    c.quadraticCurveTo(x + r*0.65, py - r*0.1, x + r*0.78, py + r*0.34);
-    c.ellipse(x, py + r*0.34, r*0.78, r*0.31, 0, 0, Math.PI);
+    c.moveTo(x - r*0.76, py + r*0.32);
+    c.quadraticCurveTo(x - r*0.64, py - r*0.1, x - r*0.48, headY + r*0.1);
+    c.arc(x, headY, r*0.72, Math.PI*0.84, Math.PI*0.16, false);
+    c.quadraticCurveTo(x + r*0.64, py - r*0.1, x + r*0.76, py + r*0.32);
+    c.ellipse(x, py + r*0.32, r*0.76, r*0.29, 0, 0, Math.PI);
     c.closePath();
     c.fillStyle = baseCol;
     c.fill();
-    c.lineWidth = Math.max(0.9, r*0.08);
-    c.strokeStyle = baseCol;
+    c.lineWidth = Math.max(1.8, r*0.16);
+    c.strokeStyle = '#ffffff';
+    c.lineJoin = 'round';
     c.stroke();
 
-    // Pure matching-color crown cap with crisp delicate white hairline (zero black shade)
-    c.beginPath(); c.arc(x, headY, r*0.42, 0, Math.PI*2);
+    // Pure matching-color crown cap with crisp white hairline
+    c.beginPath(); c.arc(x, headY, r*0.40, 0, Math.PI*2);
     c.fillStyle = baseCol; c.fill();
-    c.lineWidth = Math.max(0.85, r*0.08);
-    c.strokeStyle = 'rgba(255,255,255,.36)';
+    c.lineWidth = Math.max(1.1, r*0.09);
+    c.strokeStyle = 'rgba(255,255,255,.78)';
     c.stroke();
 
     // Tiny subtle white dot glint for tactile finish (never darkens or shifts hue)
@@ -2808,8 +2809,9 @@ HANDLERS.ludo = (root)=>{
       bc.restore();
     }
 
-    // 3. Home Lanes + arrows
+    // 3. Soft Faded Home Lanes + subtle arrows (keeps gotis unmistakably clear!)
     const isLeg = style==='legacy';
+    const isNeon = style==='neon';
     const yCols = th.yardCols || th.cols;
     const yDark = th.yardDark || th.colsDark;
     const lCols = th.laneCols || th.cols;
@@ -2817,21 +2819,30 @@ HANDLERS.ludo = (root)=>{
       HOME_LANE[p].forEach(([r,c])=>{
         bc.fillStyle = lCols[p];
         bc.fillRect(ox+c*csX, oy+r*csY, csX, csY);
-        bc.strokeStyle = isLeg ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.1)';
-        bc.lineWidth = isLeg ? 0.9 : 0.75;
+        bc.strokeStyle = isNeon ? 'rgba(255,255,255,.16)' : th.cellStroke;
+        bc.lineWidth = 0.85;
         bc.strokeRect(ox+c*csX+0.4, oy+r*csY+0.4, csX-0.8, csY-0.8);
-        drawArrow(bc, ox+(c+0.5)*csX, oy+(r+0.5)*csY, p, isLeg ? cs*0.28 : cs*0.27, isLeg ? 'rgba(255,255,255,.58)' : 'rgba(255,255,255,.52)');
+        bc.save();
+        bc.globalAlpha = isNeon ? 0.55 : 0.40;
+        drawArrow(bc, ox+(c+0.5)*csX, oy+(r+0.5)*csY, p, cs*0.24, isNeon ? '#ffffff' : th.cols[p]);
+        bc.restore();
       });
       const [sr,sc] = TRACK[START[p]];
-      bc.fillStyle = yCols[p];
+      bc.fillStyle = lCols[p];
       bc.fillRect(ox+sc*csX, oy+sr*csY, csX, csY);
-      bc.strokeStyle = isLeg ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.42)';
-      bc.lineWidth = isLeg ? 1 : 0.85;
-      bc.strokeRect(ox+sc*csX+0.4, oy+sr*csY+0.4, csX-0.8, csY-0.8);
-      drawArrow(bc, ox+(sc+0.5)*csX, oy+(sr+0.5)*csY, p, isLeg ? cs*0.33 : cs*0.32, isLeg ? '#ffffff' : 'rgba(255,255,255,.85)');
+      bc.strokeStyle = th.cols[p];
+      bc.globalAlpha = 0.55;
+      bc.lineWidth = 1.25;
+      bc.strokeRect(ox+sc*csX+0.6, oy+sr*csY+0.6, csX-1.2, csY-1.2);
+      bc.globalAlpha = 0.65;
+      drawArrow(bc, ox+(sc+0.5)*csX, oy+(sr+0.5)*csY, p, cs*0.28, isNeon ? '#ffffff' : th.cols[p]);
+      bc.globalAlpha = 1;
     }
     [[7,0,0],[0,7,1],[7,14,2],[14,7,3]].forEach(([r,c,p])=>{
-      drawArrow(bc, ox+(c+0.5)*csX, oy+(r+0.5)*csY, p, isLeg ? cs*0.34 : cs*0.32, isLeg ? th.cols[p] : yDark[p]);
+      bc.save();
+      bc.globalAlpha = 0.55;
+      drawArrow(bc, ox+(c+0.5)*csX, oy+(r+0.5)*csY, p, isLeg ? cs*0.30 : cs*0.28, isLeg ? th.cols[p] : yDark[p]);
+      bc.restore();
     });
 
     // 4. 5-point Star Safe Zones
@@ -3053,17 +3064,17 @@ HANDLERS.ludo = (root)=>{
       list.forEach((item,idx)=>{
         const baseX = ox + (item.inBase ? item.c : item.c+0.5)*csX;
         const baseY = oy + (item.inBase ? item.r : item.r+0.5)*csY;
-        let offX=0, offY=0, rad=item.inBase ? cs*0.38 : cs*0.36;
+        let offX=0, offY=0, rad=item.inBase ? cs*0.54 : cs*0.50;
         if(item.done){
-          rad = cs*0.24;
+          rad = cs*0.33;
           const ang = (idx/Math.max(1,cnt))*Math.PI*2;
-          offX = Math.cos(ang)*cs*0.18; offY = Math.sin(ang)*cs*0.16;
+          offX = Math.cos(ang)*cs*0.21; offY = Math.sin(ang)*cs*0.19;
         } else if(cnt===2){
-          offX = (idx===0?-1:1)*cs*0.18; rad = cs*0.3;
+          offX = (idx===0?-1:1)*cs*0.21; rad = cs*0.40;
         } else if(cnt===3){
-          offX = (idx-1)*cs*0.2; offY = (idx===1?-0.14:0.12)*cs; rad = cs*0.26;
+          offX = (idx-1)*cs*0.23; offY = (idx===1?-0.16:0.13)*cs; rad = cs*0.36;
         } else if(cnt>=4){
-          offX = (idx%2===0?-1:1)*cs*0.18; offY = (idx<2?-1:1)*cs*0.16; rad = cs*0.24;
+          offX = (idx%2===0?-1:1)*cs*0.20; offY = (idx<2?-1:1)*cs*0.18; rad = cs*0.32;
         }
         const isMov = movableSet.has(`${item.p}_${item.ti}`);
         const badge = (!item.done && !item.inBase && cnt>1 && idx===cnt-1) ? cnt : 0;
@@ -3124,7 +3135,7 @@ HANDLERS.ludo = (root)=>{
       const arc = Math.sin(frac*Math.PI) * cs * (a.captured ? 1.45 : 0.68);
       const x = ox + gx * csX;
       const y = oy + gy * csY - arc;
-      drawPawn(ctx, x, y, cs*0.41, a.p, false, 0, now, true);
+      drawPawn(ctx, x, y, cs*0.56, a.p, false, 0, now, true);
     });
 
     // 9. Particles & Confetti
