@@ -221,7 +221,7 @@
   .rl-dot{width:7.5px;height:7.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#475569,#0f172a);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.6)}
   .rl-dot.one{width:11.5px;height:11.5px;background:radial-gradient(circle at 35% 30%,#fb7185,#dc2626)}
   .rl-dot.six{background:radial-gradient(circle at 35% 30%,#22c55e,#15803d)}
-  .rl-board-shell{position:relative;width:min(100%,560px);height:min(calc(100vw * 1.18),calc(100dvh - 156px),650px);margin:0 auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:width .22s ease,height .22s ease;contain:layout style}
+  .rl-board-shell{position:relative;width:min(100%,calc(100dvh - 156px),560px);aspect-ratio:1/1;height:auto;margin:0 auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:width .22s ease,height .22s ease;contain:layout style}
   .rl-board-shell.shake{animation:rlShake .34s ease}
   canvas.rl-canvas{width:100%;height:100%;display:block;border-radius:16px;touch-action:none;box-shadow:0 16px 34px rgba(0,0,0,.56),0 0 0 1px rgba(255,255,255,.14);transition:border-radius .2s,box-shadow .25s;will-change:transform;transform:translateZ(0)}
   /* Screen Layout Mode 2: Max XL (edge-to-edge extra-tall board) */
@@ -240,7 +240,7 @@
   .rl-root[data-layout="max"] .rl-face.f4{transform:rotateY(-90deg) translateZ(18px)}
   .rl-root[data-layout="max"] .rl-face.f5{transform:rotateX(90deg) translateZ(18px)}
   .rl-root[data-layout="max"] .rl-face.f2{transform:rotateX(-90deg) translateZ(18px)}
-  .rl-root[data-layout="max"] .rl-board-shell{width:min(100vw - 4px,640px);height:min(calc(100vw * 1.26),calc(100dvh - 130px),700px)}
+  .rl-root[data-layout="max"] .rl-board-shell{width:min(100vw - 4px,calc(100dvh - 130px),640px);aspect-ratio:1/1;height:auto}
   .rl-root[data-layout="max"] canvas.rl-canvas{border-radius:11px;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16)}
   /* Screen Layout Mode 3: Unique (Royal Aura + orbital circular dice pods) */
   .rl-root[data-layout="unique"]::before{content:"";position:absolute;inset:0;background:radial-gradient(85% 48% at 50% 50%,var(--turn-aura,rgba(251,191,36,.2)),transparent 72%);pointer-events:none;z-index:0;transition:background .35s ease}
@@ -251,7 +251,7 @@
   .rl-root[data-layout="unique"] .rl-pod-inner{width:58px;height:58px;display:flex;align-items:center;justify-content:center;background:rgba(9,13,24,.94);border-radius:999px;padding:4px;box-sizing:border-box}
   .rl-root[data-layout="unique"] .rl-pod.active{transform:scale(1.05);box-shadow:0 0 22px var(--pglow),0 10px 22px rgba(0,0,0,.56)}
   .rl-root[data-layout="unique"] .rl-die-btn.ready::before{border-radius:999px;inset:-8px;border-color:var(--pc);box-shadow:0 0 14px var(--pglow)}
-  .rl-root[data-layout="unique"] .rl-board-shell{width:min(100%,560px);height:min(calc(100vw * 1.16),calc(100dvh - 166px),640px)}
+  .rl-root[data-layout="unique"] .rl-board-shell{width:min(100%,calc(100dvh - 166px),560px);aspect-ratio:1/1;height:auto}
   .rl-root[data-layout="unique"] canvas.rl-canvas{border-radius:22px;box-shadow:0 0 0 2px rgba(251,191,36,.42),0 0 26px var(--turn-aura,rgba(251,191,36,.22)),0 18px 38px rgba(0,0,0,.64)}
   .rl-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);padding:9px 18px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.03em;color:#fff;background:rgba(9,13,24,.94);border:2px solid #fde047;box-shadow:0 10px 24px rgba(0,0,0,.56);pointer-events:none;opacity:0;transition:opacity .16s,transform .16s;z-index:8;white-space:nowrap}
   .rl-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
