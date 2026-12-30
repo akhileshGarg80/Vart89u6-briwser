@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Main chat bubble -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,9C14.6,9 7,15.3 7,23c0,3.8 1.8,7.2 4.8,9.8L10,40l8.2,-4.1C20,36.6 22,37 24,37c9.4,0 17,-6.3 17,-14S33.4,9 24,9z" />
+    <!-- P2P nodes & link inside bubble -->
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M17.5,20a3,3 0,1 0,0.01 0zM30.5,20a3,3 0,1 0,0.01 0zM19.5,22.2h9v1.6h-9z" />
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M16.5,27.5h15a1.2,1.2 0,0 1,0 2.4h-15a1.2,1.2 0,0 1,0 -2.4z" />
+</vector>

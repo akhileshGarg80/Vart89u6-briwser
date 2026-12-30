@@ -1,0 +1,11 @@
+<resources>
+    <color name="tb_background">#050507</color>
+    <color name="tb_surface">#0C0D12</color>
+    <color name="tb_surface_elevated">#14161E</color>
+    <color name="tb_border">#222530</color>
+    <color name="tb_text_primary">#FAFAFA</color>
+    <color name="tb_text_secondary">#A1A1AA</color>
+    <color name="tb_accent">#FF4D2A</color>
+    <color name="tb_incognito">#7C3AED</color>
+    <color name="tb_danger">#EF4444</color>
+</resources>

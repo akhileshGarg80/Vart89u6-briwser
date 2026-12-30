@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --tb-accent: #FF4D2A;
+  --tb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tb-grid: rgba(9, 9, 11, 0.038);
+  --tb-glow: rgba(255, 77, 42, 0.08);
+}
+
+.dark {
+  --tb-grid: rgba(255, 255, 255, 0.028);
+  --tb-glow: rgba(255, 77, 42, 0.13);
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision architectural grid backdrop with subtle directional studio light */
+.tb-studio-canvas {
+  background-image:
+    radial-gradient(640px 420px at 14% 0%, var(--tb-glow), transparent 68%),
+    linear-gradient(to right, var(--tb-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tb-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-position: 0 0, -1px -1px, -1px -1px;
+}
+
+/* Machined obsidian titanium phone chassis */
+.tb-phone-chassis {
+  box-shadow:
+    0 36px 80px -20px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+    0 1px 0 rgba(255, 255, 255, 0.28) inset;
+}
+
+.dark .tb-phone-chassis {
+  box-shadow:
+    0 46px 100px -24px rgba(0, 0, 0, 0.9),
+    0 0 60px -24px rgba(255, 77, 42, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.11) inset,
+    0 1px 0 rgba(255, 255, 255, 0.2) inset;
+}
+
+@keyframes tb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tb-animate-in {
+  animation: tb-rise 220ms var(--tb-ease) both;
+}
+
+/* Subtle custom scrollbars for code inspector and mobile preview */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
