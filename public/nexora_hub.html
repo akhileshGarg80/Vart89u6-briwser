@@ -1692,10 +1692,10 @@ function makeTile(a, idx=0){
          <div class="tcat">${esc(a.short||a.sub)}</div>
        </div>`);
   }
-  const soonBadge = a.soon ? `<span style="position:absolute;top:5px;right:5px;font-size:8.5px;font-weight:900;letter-spacing:.06em;padding:2px 5px;border-radius:99px;background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.55);color:#bae6fd">SOON</span>` : '';
-  const extraStyle = a.soon ? 'position:relative;opacity:.78;' : (a.webapp ? 'position:relative;' : '');
+  const soonBadge = a.soon ? `<span style="position:absolute;top:2px;right:4px;z-index:6;font-size:8px;font-weight:900;letter-spacing:.06em;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,#0284c7,#0ea5e9);border:1.5px solid #ffffff;color:#ffffff;box-shadow:0 3px 8px rgba(2,132,199,.32);pointer-events:none;line-height:1.1">SOON</span>` : '';
+  const extraStyle = a.soon ? 'position:relative;opacity:.88;' : (a.webapp ? 'position:relative;' : '');
   const webTag = a.webapp && typeof window.__omnixIsAppFocusLocked === 'function' && window.__omnixIsAppFocusLocked(a.id)
-    ? `<span style="position:absolute;top:5px;right:5px;font-size:9px;font-weight:900;padding:2px 5px;border-radius:99px;background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.7);color:#a7f3d0">🔒</span>`
+    ? `<span style="position:absolute;top:2px;right:4px;z-index:6;font-size:9px;font-weight:900;padding:2px 5px;border-radius:99px;background:linear-gradient(135deg,#059669,#10b981);border:1.5px solid #ffffff;color:#ffffff;box-shadow:0 3px 8px rgba(5,150,105,.35);pointer-events:none;line-height:1.1">🔒</span>`
     : '';
   return el('button',{class:'tile',type:'button',style:`animation-delay:${delay}ms;${extraStyle}`,onclick:()=>launchApp(a)},
     `${soonBadge}${webTag}<div class="tico" style="background:linear-gradient(145deg,${a.g});border:1.5px solid rgba(255,255,255,.65);color:#ffffff">${getAppSvg(a)}</div>
@@ -1721,10 +1721,19 @@ function renderGrid(){
   const host=$('#appGrid'); host.innerHTML='';
 
   if(curCat==='all' && !q){
+    const playItems = APPS.filter(a=>a.cat==='games' || a.cat==='kids');
+    playItems.sort((a,b)=> (a.id==='ludo'?-1:b.id==='ludo'?1:0));
+
+    host.appendChild(el('div',{class:'hub-sec-hdr first'},`<h2>Games &amp; Play</h2><span>${playItems.length}</span>`));
+    const playGrid = el('div',{class:'grid'});
+    playItems.forEach((a,i)=> playGrid.appendChild(makeTile(a,i)));
+    host.appendChild(playGrid);
+    host.appendChild(el('div',{class:'hub-divider'}));
+
     const recIds = getRecentList();
     const recApps = recIds.map(id=>APPS.find(x=>x.id===id)).filter(x=>x && !x.soon).slice(0,6);
     if(recApps.length){
-      host.appendChild(el('div',{class:'hub-sec-hdr first'},`<h2>Recent</h2><span>${recApps.length}</span>`));
+      host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Recent</h2><span>${recApps.length}</span>`));
       const strip = el('div',{class:'hub-rec-strip'});
       recApps.forEach(a=>{
         const isLudo = a.id==='ludo';
@@ -1738,10 +1747,9 @@ function renderGrid(){
 
     const toolItems = APPS.filter(a=>a.cat==='core');
     const webItems = APPS.filter(a=>a.webapp);
-    const playItems = APPS.filter(a=>a.cat==='games' || a.cat==='kids');
     const soonItems = APPS.filter(a=>a.soon);
 
-    host.appendChild(el('div',{class:'hub-sec-hdr'+(recApps.length?'':' first')},`<h2>Tools &amp; Vault</h2><span>${toolItems.length}</span>`));
+    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Tools &amp; Vault</h2><span>${toolItems.length}</span>`));
     const toolGrid = el('div',{class:'grid'});
     toolItems.forEach((a,i)=> toolGrid.appendChild(makeTile(a,i)));
     host.appendChild(toolGrid);
@@ -1751,12 +1759,6 @@ function renderGrid(){
     const webGrid = el('div',{class:'grid'});
     webItems.forEach((a,i)=> webGrid.appendChild(makeTile(a,i)));
     host.appendChild(webGrid);
-
-    host.appendChild(el('div',{class:'hub-divider'}));
-    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Play &amp; Learn</h2><span>${playItems.length}</span>`));
-    const playGrid = el('div',{class:'grid'});
-    playItems.forEach((a,i)=> playGrid.appendChild(makeTile(a,i)));
-    host.appendChild(playGrid);
 
     host.appendChild(el('div',{class:'hub-divider'}));
     host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Coming Soon Alternatives</h2><span>${soonItems.length}</span>`));
@@ -14904,6 +14906,7 @@ HANDLERS.applock = (root)=>{
       totalMinutes: Number(obj.totalMinutes) || 25,
       subject: obj.subject || 'Self Study',
       lockedAppIds: Array.isArray(obj.lockedAppIds) ? obj.lockedAppIds : [...DEFAULT_LOCKED],
+      lockedPackages: Array.isArray(obj.lockedPackages) ? obj.lockedPackages : [],
       hideYtShorts: obj.hideYtShorts !== false
     };
   }
@@ -15037,6 +15040,21 @@ HANDLERS.applock = (root)=>{
     let ambient = 'off';
     let tickTimer = null;
     let holdTimer = null, holdStart = 0;
+    let phoneSearch = '';
+    let installedPhoneApps = [];
+    const hasPhoneAppsNative = Boolean(window.OmniXNative && typeof window.OmniXNative.getInstalledPhoneAppsJson === 'function');
+    if(hasPhoneAppsNative){
+      try{
+        const rawApps = window.OmniXNative.getInstalledPhoneAppsJson();
+        installedPhoneApps = rawApps ? JSON.parse(rawApps) : [];
+      }catch{ installedPhoneApps = []; }
+    }
+    function getPhonePerms(){
+      if(window.OmniXNative && typeof window.OmniXNative.getFocusPermissionsJson === 'function'){
+        try{ return JSON.parse(window.OmniXNative.getFocusPermissionsJson()); }catch{}
+      }
+      return { usage: false, overlay: false, ready: false };
+    }
 
     const shell = el('div',{class:'fc-shell'});
     const top = el('div',{class:'fc-top'});
@@ -15157,9 +15175,73 @@ HANDLERS.applock = (root)=>{
       aCard.appendChild(aRow);
       scroll.appendChild(aCard);
 
-      // YouTube Shorts & Distraction Lock
+      // Real Phone Apps Study Focus Lock (works even when OmniX browser is completely closed!)
+      const pCard = el('div',{class:'fc-card'});
+      const pCount = (state.lockedPackages||[]).length;
+      pCard.innerHTML = `<h5><span>Phone Apps Lock · Works Closed</span><span style="color:#6ee7b7">${pCount} locked</span></h5>`;
+      const pDesc = el('div',{style:'font-size:11.5px;color:rgba(226,232,240,.68);margin-bottom:10px;line-height:1.4;'},'Selected phone apps (Instagram, WhatsApp, BGMI…) show the Study Focus Timer screen — no pattern asked — even after you close this browser!');
+      pCard.appendChild(pDesc);
+
+      if(hasPhoneAppsNative){
+        const perms = getPhonePerms();
+        if(!perms.ready){
+          const pBox = el('div',{style:'border-radius:14px;padding:10px;background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.4);margin-bottom:10px;display:flex;flex-direction:column;gap:7px;'});
+          pBox.appendChild(el('div',{style:'font-size:11.5px;font-weight:700;color:#fde68a;'},'One-time permission needed so timer lock works over other apps:'));
+          const pRow = el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;'});
+          if(!perms.usage){
+            pRow.appendChild(el('button',{class:'fc-chip',style:'border-color:rgba(251,191,36,.6);color:#fef3c7;',onclick:()=>window.OmniXNative.openFocusPermission('usage')},'Allow Usage Access'));
+          }
+          if(!perms.overlay){
+            pRow.appendChild(el('button',{class:'fc-chip',style:'border-color:rgba(251,191,36,.6);color:#fef3c7;',onclick:()=>window.OmniXNative.openFocusPermission('overlay')},'Allow Display Overlay'));
+          }
+          pBox.appendChild(pRow);
+          pCard.appendChild(pBox);
+        }
+
+        const pIn = el('input',{class:'fc-input',style:'margin-top:0;margin-bottom:9px;padding:10px 12px;font-size:13px;',placeholder:'Search phone apps (Instagram, WhatsApp, BGMI…)'});
+        pIn.value = phoneSearch;
+        const pList = el('div',{style:'max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;'});
+        function drawPhoneList(){
+          pList.innerHTML = '';
+          const q = phoneSearch.trim().toLowerCase();
+          const lockedSet = new Set(state.lockedPackages || []);
+          const filtered = installedPhoneApps
+            .filter(a => !q || (a.label||'').toLowerCase().includes(q) || (a.pkg||'').toLowerCase().includes(q))
+            .slice()
+            .sort((a,b) => (lockedSet.has(b.pkg)?1:0) - (lockedSet.has(a.pkg)?1:0) || (a.label||'').localeCompare(b.label||''));
+          if(!filtered.length){
+            pList.appendChild(el('div',{style:'font-size:12px;color:rgba(226,232,240,.55);padding:12px;text-align:center;'},'No matching apps found.'));
+            return;
+          }
+          filtered.forEach(app=>{
+            const on = lockedSet.has(app.pkg);
+            const row = el('button',{type:'button',style:`display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid ${on?'rgba(52,211,153,.65)':'rgba(255,255,255,.10)'};background:${on?'linear-gradient(135deg,rgba(16,185,129,.26),rgba(6,182,212,.18))':'rgba(255,255,255,.04)'};color:#f8fafc;cursor:pointer;`},
+              `<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(app.label)}</div><div style="font-size:10px;color:rgba(226,232,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(app.pkg)}</div></div><span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:${on?'rgba(16,185,129,.35)':'rgba(255,255,255,.08)'};color:${on?'#d1fae5':'rgba(226,232,240,.7)'};flex-shrink:0;">${on?'🔒 Locked':'Off'}</span>`);
+            row.onclick = ()=>{
+              const cur = state.lockedPackages || [];
+              state.lockedPackages = on ? cur.filter(x=>x!==app.pkg) : [...cur, app.pkg];
+              saveFocusState(state);
+              const hdrSpan = pCard.querySelector('h5 span:last-child');
+              if(hdrSpan) hdrSpan.textContent = `${state.lockedPackages.length} locked`;
+              drawPhoneList();
+            };
+            pList.appendChild(row);
+          });
+        }
+        pIn.oninput = ()=>{ phoneSearch = pIn.value; drawPhoneList(); };
+        drawPhoneList();
+        pCard.append(pIn, pList);
+      } else {
+        pCard.appendChild(el('div',{style:'font-size:12px;color:#94a3b8;padding:8px 0;'},'Install the OmniX Android APK to list and lock real phone apps during Study Focus Mode.'));
+      }
+      if(window.OmniXNative && typeof window.OmniXNative.openSystemAppLock === 'function'){
+        pCard.appendChild(el('button',{class:'fc-chip',style:'width:100%;margin-top:10px;text-align:center;border-color:rgba(52,211,153,.35);color:#a7f3d0;',onclick:()=>window.OmniXNative.openSystemAppLock()},'🔐 Open Separate Pattern App Lock'));
+      }
+      scroll.appendChild(pCard);
+
+      // YouTube Shorts & Browser Distraction Lock
       const lCard = el('div',{class:'fc-card'});
-      lCard.innerHTML = `<h5><span>Distraction Lock</span><span style="color:#6ee7b7">${state.lockedAppIds.length} locked</span></h5>`;
+      lCard.innerHTML = `<h5><span>Browser &amp; YouTube Focus</span><span style="color:#6ee7b7">${state.lockedAppIds.length} locked</span></h5>`;
       const ytRow = el('div',{class:'fc-sw-row'});
       ytRow.append(
         el('div',{style:'font-size:13px;font-weight:700;'},'Block YouTube Shorts & Home Feed<div style="font-size:11px;font-weight:500;color:rgba(226,232,240,.6)">Keeps Search & study videos working!</div>'),
@@ -15177,11 +15259,11 @@ HANDLERS.applock = (root)=>{
         }}, `${on?'🔒 ':' '}${app.ico} ${app.name}`));
       });
       lCard.appendChild(grid);
-      if(window.OmniXNative && typeof window.OmniXNative.openSystemAppLock === 'function'){
-        lCard.appendChild(el('button',{class:'fc-chip',style:'width:100%;margin-top:10px;text-align:center;border-color:rgba(52,211,153,.45);color:#6ee7b7;',onclick:()=>window.OmniXNative.openSystemAppLock()},'🛡️ Also Lock Phone Apps (Real IG / WA / BGMI)'));
-      }
       scroll.appendChild(lCard);
     }
+
+    const onVisRefresh = ()=>{ if(document.visibilityState === 'visible') render(); };
+    document.addEventListener('visibilitychange', onVisRefresh);
 
     render();
     tickTimer = setInterval(()=>{
@@ -15207,6 +15289,7 @@ HANDLERS.applock = (root)=>{
     setCleanup(()=>{
       if(tickTimer) clearInterval(tickTimer);
       if(holdTimer) clearInterval(holdTimer);
+      document.removeEventListener('visibilitychange', onVisRefresh);
       setAmbient('off');
     });
   };

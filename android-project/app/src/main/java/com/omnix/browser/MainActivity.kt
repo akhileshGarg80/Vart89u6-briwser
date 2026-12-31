@@ -1891,6 +1891,11 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private val emptyVideoPosterBitmap: Bitmap by lazy {
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    }
+    private var lastYtFocusApplied = false
+
     private fun openExternalAppLockManager() {
         val manager = AppLockManagerDialog(
             activity = this,
@@ -1914,6 +1919,15 @@ class MainActivity : AppCompatActivity() {
                 "www.youtube.com",
                 "youtubei.googleapis.com",
                 "i.ytimg.com",
+                "yt3.ggpht.com",
+                "www.instagram.com",
+                "static.cdninstagram.com",
+                "m.facebook.com",
+                "static.xx.fbcdn.net",
+                "x.com",
+                "pbs.twimg.com",
+                "web.whatsapp.com",
+                "mail.google.com",
                 "www.google.com"
             )
             hosts.forEach { host ->
@@ -2339,6 +2353,7 @@ class MainActivity : AppCompatActivity() {
                 if (store.adBlockEnabled && !hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                     view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                 }
+                view?.evaluateJavascript(AdBlockEngine.preconnectJs, null)
                 if (AdBlockEngine.isYouTubeHost(url)) {
                     applyYouTubeFocusMode(view)
                 } else {
@@ -2418,6 +2433,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): Bitmap {
+                // Eliminates Android WebView's giant ugly grey/black play-button circle while YouTube buffers
+                return emptyVideoPosterBitmap
+            }
+
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 if (view === tabManager.activeTab?.webView) {
                     pageProgress.progress = newProgress
@@ -5840,9 +5860,10 @@ class MainActivity : AppCompatActivity() {
                     if (raw.isEmpty()) return false
                     val ok = FocusStore.setStateJson(this@MainActivity, raw)
                     runOnUiThread {
+                        AppLockService.syncState(this@MainActivity, store)
                         val active = tabManager.activeTab
                         if (active != null && AdBlockEngine.isYouTubeHost(active.url)) {
-                            applyYouTubeFocusMode(active.webView)
+                            applyYouTubeFocusMode(active.webView, force = true)
                         }
                     }
                     return ok
@@ -5856,6 +5877,65 @@ class MainActivity : AppCompatActivity() {
                     val raw = json?.trim().orEmpty()
                     if (raw.isEmpty()) return false
                     return FocusStore.setStatsJson(this@MainActivity, raw)
+                }
+
+                @JavascriptInterface
+                fun getInstalledPhoneAppsJson(): String {
+                    return try {
+                        val pm = packageManager
+                        val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                        val resolved = pm.queryIntentActivities(mainIntent, 0)
+                        val seen = mutableSetOf<String>()
+                        val entries = mutableListOf<Pair<String, String>>()
+                        for (ri in resolved) {
+                            val pkg = ri.activityInfo?.packageName ?: continue
+                            if (pkg == packageName || !seen.add(pkg)) continue
+                            val label = try {
+                                ri.loadLabel(pm).toString()
+                            } catch (_: Exception) {
+                                pkg
+                            }
+                            entries.add(pkg to label)
+                        }
+                        entries.sortBy { it.second.lowercase() }
+                        val arr = org.json.JSONArray()
+                        for ((pkg, label) in entries) {
+                            arr.put(
+                                org.json.JSONObject()
+                                    .put("pkg", pkg)
+                                    .put("label", label)
+                            )
+                        }
+                        arr.toString()
+                    } catch (_: Exception) {
+                        "[]"
+                    }
+                }
+
+                @JavascriptInterface
+                fun getFocusPermissionsJson(): String {
+                    return try {
+                        val usage = AppLockPermissions.hasUsageAccess(this@MainActivity)
+                        val overlay = AppLockPermissions.hasOverlayPermission(this@MainActivity)
+                        org.json.JSONObject()
+                            .put("usage", usage)
+                            .put("overlay", overlay)
+                            .put("ready", usage && overlay)
+                            .toString()
+                    } catch (_: Exception) {
+                        "{\"usage\":false,\"overlay\":false,\"ready\":false}"
+                    }
+                }
+
+                @JavascriptInterface
+                fun openFocusPermission(type: String?) {
+                    runOnUiThread {
+                        when (type?.trim()?.lowercase()) {
+                            "usage" -> AppLockPermissions.openUsageAccessSettings(this@MainActivity)
+                            "overlay" -> AppLockPermissions.openOverlaySettings(this@MainActivity)
+                            "battery" -> AppLockPermissions.openBatterySettings(this@MainActivity)
+                        }
+                    }
                 }
 
                 @JavascriptInterface
@@ -6590,9 +6670,12 @@ class MainActivity : AppCompatActivity() {
         alarmPreviewPlayer = null
     }
 
-    private fun applyYouTubeFocusMode(view: WebView?) {
+    private fun applyYouTubeFocusMode(view: WebView?, force: Boolean = false) {
         if (view == null) return
-        val js = if (FocusStore.isYtShortsHiddenNow(this)) {
+        val shouldHide = FocusStore.isYtShortsHiddenNow(this)
+        if (!force && !shouldHide && !lastYtFocusApplied) return
+        lastYtFocusApplied = shouldHide
+        val js = if (shouldHide) {
             FocusStore.YT_FOCUS_CSS_JS
         } else {
             FocusStore.YT_FOCUS_REMOVE_JS

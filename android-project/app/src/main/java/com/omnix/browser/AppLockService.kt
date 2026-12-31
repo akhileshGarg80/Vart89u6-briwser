@@ -1,5 +1,8 @@
 package com.omnix.browser
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -27,12 +30,14 @@ import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -58,6 +63,9 @@ class AppLockService : Service() {
 
     private var overlayView: FrameLayout? = null
     private var overlayPackage: String? = null
+    private var overlayIsFocusMode: Boolean = false
+    private var focusOverlayAnim: AnimatorSet? = null
+    private val focusOverlayHandler = Handler(Looper.getMainLooper())
     private var lastObservedPackage: String? = null
     private var lastProcessedEventTime: Long = 0L
     private val unlockedPackages = mutableSetOf<String>()
@@ -164,17 +172,17 @@ class AppLockService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun checkForegroundApp() {
-        if (!store.externalAppLockEnabled || !store.hasAppLockPattern()) {
+        val patternEnabled = store.externalAppLockEnabled && store.hasAppLockPattern()
+        val patternLocked = if (patternEnabled) store.getLockedPackages() else emptySet()
+        val focusLocked = FocusStore.getLockedPackages(this)
+        val locked = patternLocked + focusLocked
+
+        if (locked.isEmpty()) {
+            hideOverlay()
             stopSelf()
             return
         }
         if (!AppLockPermissions.hasUsageAccess(this) || !AppLockPermissions.hasOverlayPermission(this)) {
-            hideOverlay()
-            return
-        }
-
-        val locked = store.getLockedPackages()
-        if (locked.isEmpty()) {
             hideOverlay()
             return
         }
@@ -186,9 +194,14 @@ class AppLockService : Service() {
         processUsageEvents(locked)
 
         val fgPkg = lastObservedPackage ?: return
-        if (locked.contains(fgPkg)) {
+        if (focusLocked.contains(fgPkg)) {
+            // During active Study Focus, always show the Focus Timer Lock screen (no pattern prompt!)
+            if (overlayPackage != fgPkg || !overlayIsFocusMode) {
+                showFocusOverlayFor(fgPkg)
+            }
+        } else if (patternLocked.contains(fgPkg)) {
             if (!unlockedPackages.contains(fgPkg)) {
-                if (overlayPackage != fgPkg) {
+                if (overlayPackage != fgPkg || overlayIsFocusMode) {
                     showOverlayFor(fgPkg)
                 }
             }
@@ -589,8 +602,329 @@ class AppLockService : Service() {
         }
     }
 
+    private fun showFocusOverlayFor(targetPkg: String) {
+        hideOverlay()
+        if (!AppLockPermissions.hasOverlayPermission(this)) return
+        val state = FocusStore.getActiveState(this) ?: return
+        val endAtMs = state.optLong("endAtMs", 0L)
+        val totalMin = state.optInt("totalMinutes", 25).coerceAtLeast(1)
+        val subject = state.optString("subject", "Study Session").ifBlank { "Study Session" }
+        val quotes = listOf(
+            "Abhi focus kar lo — sapne kal intezaar nahi karte.",
+            "Sirf kuch minute aur… aapki streak tootni nahi chahiye!",
+            "Toppers distraction ko baad ke liye chhod dete hain.",
+            "Scroll karne se marks nahi badhte — 1 chapter aur complete karo!",
+            "Chhota sa break? Nahi, session khatam karke full chill karna!"
+        )
+        val quote = quotes[(System.currentTimeMillis() / 10_000L).toInt().mod(quotes.size)]
+
+        val pm = packageManager
+        val appLabel = try {
+            val info = pm.getApplicationInfo(targetPkg, 0)
+            pm.getApplicationLabel(info).toString()
+        } catch (_: Exception) {
+            targetPkg
+        }
+
+        val root = FrameLayout(this).apply {
+            isFocusableInTouchMode = true
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#042322"),
+                    Color.parseColor("#050F1E"),
+                    Color.parseColor("#070812")
+                )
+            )
+            setOnKeyListener { _, keyCode, event ->
+                if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                    hideOverlay()
+                    sendUserHome()
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+
+        val halo = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.parseColor("#10B981"))
+                setColor(Color.parseColor("#1810B981"))
+            }
+            layoutParams = FrameLayout.LayoutParams(dp(240), dp(240), Gravity.CENTER).apply {
+                bottomMargin = dp(86)
+            }
+        }
+        val halo2 = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(1), Color.parseColor("#06B6D4"))
+                setColor(Color.TRANSPARENT)
+            }
+            layoutParams = FrameLayout.LayoutParams(dp(196), dp(196), Gravity.CENTER).apply {
+                bottomMargin = dp(86)
+            }
+        }
+        root.addView(halo)
+        root.addView(halo2)
+
+        focusOverlayAnim = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(halo, "scaleX", 0.92f, 1.18f).apply {
+                    duration = 1700; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                },
+                ObjectAnimator.ofFloat(halo, "scaleY", 0.92f, 1.18f).apply {
+                    duration = 1700; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                },
+                ObjectAnimator.ofFloat(halo, "alpha", 0.85f, 0.28f).apply {
+                    duration = 1700; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                },
+                ObjectAnimator.ofFloat(halo2, "scaleX", 1.0f, 1.24f).apply {
+                    duration = 1700; startDelay = 300; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                },
+                ObjectAnimator.ofFloat(halo2, "scaleY", 1.0f, 1.24f).apply {
+                    duration = 1700; startDelay = 300; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                }
+            )
+            start()
+        }
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(68), dp(24), dp(42))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val badge = TextView(this).apply {
+            text = "STUDY FOCUS LOCKED"
+            textSize = 11.5f
+            letterSpacing = 0.14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#6EE7B7"))
+            setPadding(dp(16), dp(7), dp(16), dp(7))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(99).toFloat()
+                setColor(Color.parseColor("#1D10B981"))
+                setStroke(dp(1), Color.parseColor("#6634D399"))
+            }
+        }
+        col.addView(badge)
+
+        col.addView(TextView(this).apply {
+            text = "$appLabel is paused"
+            textSize = 24f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(6))
+        })
+
+        col.addView(TextView(this).apply {
+            text = "Goal: $subject"
+            textSize = 14f
+            setTextColor(Color.parseColor("#67E8F9"))
+            gravity = Gravity.CENTER
+        })
+
+        val timerTv = TextView(this).apply {
+            text = "00:00"
+            textSize = 62f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(34), 0, dp(4))
+        }
+        col.addView(timerTv)
+
+        col.addView(TextView(this).apply {
+            text = "remaining in this study session"
+            textSize = 13f
+            setTextColor(Color.parseColor("#94A3B8"))
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(22))
+        })
+
+        val prog = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(8)
+            ).apply {
+                leftMargin = dp(16)
+                rightMargin = dp(16)
+                bottomMargin = dp(24)
+            }
+        }
+        col.addView(prog)
+
+        col.addView(TextView(this).apply {
+            text = "“$quote”"
+            textSize = 15f
+            setLineSpacing(6f, 1f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.ITALIC)
+            setTextColor(Color.parseColor("#E2E8F0"))
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#14FFFFFF"))
+                setStroke(dp(1), Color.parseColor("#2867E8F9"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        })
+
+        col.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(1, 0, 1f) })
+
+        val studyBtn = TextView(this).apply {
+            text = "Go Home · Keep Studying"
+            textSize = 15.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#041417"))
+            gravity = Gravity.CENTER
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#10B981"), Color.parseColor("#06B6D4"))
+            ).apply { cornerRadius = dp(99).toFloat() }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener {
+                hideOverlay()
+                sendUserHome()
+            }
+        }
+        col.addView(studyBtn)
+
+        val holdHint = TextView(this).apply {
+            text = "Hold 5 sec to Emergency Unlock"
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#94A3B8"))
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(14), dp(16), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) }
+        }
+        col.addView(holdHint)
+
+        val holdProg = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            layoutParams = LinearLayout.LayoutParams(dp(180), dp(4))
+        }
+        col.addView(holdProg)
+
+        var holdStart = 0L
+        var holding = false
+        val holdTick = object : Runnable {
+            override fun run() {
+                if (!holding || overlayView !== root) return
+                val elapsed = SystemClock.uptimeMillis() - holdStart
+                holdProg.progress = ((elapsed / 5000f) * 100f).toInt().coerceIn(0, 100)
+                holdHint.text = "Keep holding… ${((5000 - elapsed).coerceAtLeast(0) / 1000) + 1}s"
+                if (elapsed >= 5000L) {
+                    holding = false
+                    FocusStore.clearActiveSession(this@AppLockService)
+                    hideOverlay()
+                } else {
+                    focusOverlayHandler.postDelayed(this, 60L)
+                }
+            }
+        }
+        holdHint.setOnTouchListener { _, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    holding = true
+                    holdStart = SystemClock.uptimeMillis()
+                    focusOverlayHandler.post(holdTick)
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    holding = false
+                    holdProg.progress = 0
+                    holdHint.text = "Hold 5 sec to Emergency Unlock"
+                    focusOverlayHandler.removeCallbacks(holdTick)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        val tick = object : Runnable {
+            override fun run() {
+                if (overlayView !== root) return
+                val remMs = endAtMs - System.currentTimeMillis()
+                if (remMs <= 0L) {
+                    FocusStore.clearActiveSession(this@AppLockService)
+                    hideOverlay()
+                    return
+                }
+                val sec = remMs / 1000L
+                timerTv.text = "${(sec / 60L).toString().padStart(2, '0')}:${(sec % 60L).toString().padStart(2, '0')}"
+                val totalMs = totalMin * 60_000L
+                prog.progress = (((totalMs - remMs).coerceAtLeast(0L) * 100L) / totalMs).toInt().coerceIn(0, 100)
+                focusOverlayHandler.postDelayed(this, 500L)
+            }
+        }
+
+        root.addView(col)
+
+        val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            windowType,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.OPAQUE
+        ).apply {
+            gravity = Gravity.CENTER
+        }
+
+        try {
+            windowManager.addView(root, params)
+            root.requestFocus()
+            overlayView = root
+            overlayPackage = targetPkg
+            overlayIsFocusMode = true
+            pauseBackgroundMedia()
+            handler.removeCallbacks(rePauseMediaRunnable)
+            handler.postDelayed(rePauseMediaRunnable, 180L)
+            handler.postDelayed(rePauseMediaRunnable, 600L)
+            focusOverlayHandler.post(tick)
+        } catch (_: Exception) {
+            focusOverlayAnim?.cancel()
+            focusOverlayAnim = null
+            overlayView = null
+            overlayPackage = null
+            overlayIsFocusMode = false
+        }
+    }
+
     private fun hideOverlay() {
         releaseBackgroundMediaHold()
+        focusOverlayHandler.removeCallbacksAndMessages(null)
+        focusOverlayAnim?.cancel()
+        focusOverlayAnim = null
         val view = overlayView ?: return
         try {
             windowManager.removeView(view)
@@ -598,6 +932,7 @@ class AppLockService : Service() {
         }
         overlayView = null
         overlayPackage = null
+        overlayIsFocusMode = false
     }
 
     private fun sendUserHome() {
@@ -655,10 +990,13 @@ class AppLockService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
+        val focusActive = FocusStore.hasActivePhoneLocks(this)
+        val notifTitle = if (focusActive) "${getString(R.string.app_name)} Study Focus Active" else "${getString(R.string.app_name)} App Lock"
+        val notifText = if (focusActive) "Distracting apps paused until study timer ends" else "Auto re-locks closed apps · Tap Lock Now anytime"
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_turbo)
-            .setContentTitle("${getString(R.string.app_name)} App Lock")
-            .setContentText("Auto re-locks closed apps · Tap Lock Now anytime")
+            .setContentTitle(notifTitle)
+            .setContentText(notifText)
             .setContentIntent(openPending)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -708,9 +1046,11 @@ class AppLockService : Service() {
         }
 
         fun syncState(context: Context, store: BrowserStore) {
-            val shouldRun = store.externalAppLockEnabled &&
+            val patternActive = store.externalAppLockEnabled &&
                 store.hasAppLockPattern() &&
-                store.getLockedPackages().isNotEmpty() &&
+                store.getLockedPackages().isNotEmpty()
+            val focusActive = FocusStore.hasActivePhoneLocks(context)
+            val shouldRun = (patternActive || focusActive) &&
                 AppLockPermissions.allRequiredGranted(context)
             if (shouldRun) {
                 start(context)

@@ -173,6 +173,24 @@ object FocusStore {
         return null
     }
 
+    fun getLockedPackages(context: Context): Set<String> {
+        val active = getActiveState(context) ?: return emptySet()
+        val arr = active.optJSONArray("lockedPackages") ?: return emptySet()
+        val out = mutableSetOf<String>()
+        for (i in 0 until arr.length()) {
+            val pkg = arr.optString(i).trim()
+            if (pkg.isNotEmpty()) out.add(pkg)
+        }
+        return out
+    }
+
+    fun hasActivePhoneLocks(context: Context): Boolean = getLockedPackages(context).isNotEmpty()
+
+    fun isPackageLockedNow(context: Context, packageName: String?): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        return getLockedPackages(context).contains(packageName)
+    }
+
     fun isYtShortsHiddenNow(context: Context): Boolean {
         val active = getActiveState(context) ?: return false
         return active.optBoolean("hideYtShorts", true)

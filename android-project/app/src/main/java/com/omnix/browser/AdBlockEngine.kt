@@ -168,12 +168,84 @@ object AdBlockEngine {
             return false
         }
 
+        // Fast-path: let clean video/image/font CDN chunks fly straight through without heavy keyword scanning
+        // (Known ad servers & trackers above are already strictly blocked!)
+        if (
+            host.endsWith("ytimg.com") ||
+            host.endsWith("ggpht.com") ||
+            host.endsWith("cdninstagram.com") ||
+            host.endsWith("fbcdn.net") ||
+            host.endsWith("twimg.com") ||
+            host.endsWith("whatsapp.net") ||
+            host.endsWith("googleusercontent.com")
+        ) {
+            return false
+        }
+
+        val qIdx = fullUrl.indexOf('?')
+        val pathOnly = if (qIdx > 0) fullUrl.substring(0, qIdx) else fullUrl
+        if (
+            pathOnly.endsWith(".mp4") ||
+            pathOnly.endsWith(".m4s") ||
+            pathOnly.endsWith(".webm") ||
+            pathOnly.endsWith(".woff2") ||
+            pathOnly.endsWith(".webp") ||
+            pathOnly.endsWith(".avif") ||
+            pathOnly.endsWith(".jpg") ||
+            pathOnly.endsWith(".jpeg") ||
+            pathOnly.endsWith(".png")
+        ) {
+            // Still guard against obvious ad paths on generic hosts
+            if (!pathOnly.contains("/ads/") && !pathOnly.contains("pagead") && !pathOnly.contains("adservice")) {
+                return false
+            }
+        }
+
         if (blockedPathKeywords.any { fullUrl.contains(it) }) {
             blockedCount += 1
             return true
         }
         return false
     }
+
+    /** Injects DNS + TLS preconnect hints so YouTube, Instagram, FB, X, WA & Gmail load dramatically faster. */
+    val preconnectJs: String = """
+        (function() {
+            if (window.__tbPreconnectDone) return;
+            window.__tbPreconnectDone = true;
+            try {
+                var h = location.hostname || '';
+                var origins = [];
+                if (h.indexOf('youtube.com') >= 0) {
+                    origins = ['https://i.ytimg.com','https://yt3.ggpht.com','https://redirector.googlevideo.com','https://www.gstatic.com'];
+                } else if (h.indexOf('instagram.com') >= 0) {
+                    origins = ['https://static.cdninstagram.com','https://scontent.cdninstagram.com'];
+                } else if (h.indexOf('facebook.com') >= 0) {
+                    origins = ['https://static.xx.fbcdn.net','https://scontent.xx.fbcdn.net'];
+                } else if (h.indexOf('x.com') >= 0 || h.indexOf('twitter.com') >= 0) {
+                    origins = ['https://pbs.twimg.com','https://video.twimg.com','https://abs.twimg.com'];
+                } else if (h.indexOf('whatsapp.com') >= 0) {
+                    origins = ['https://static.whatsapp.net','https://mmg.whatsapp.net'];
+                } else if (h.indexOf('mail.google.com') >= 0) {
+                    origins = ['https://ssl.gstatic.com','https://www.gstatic.com','https://lh3.googleusercontent.com'];
+                }
+                if (!origins.length) return;
+                var head = document.head || document.documentElement;
+                if (!head) return;
+                for (var i = 0; i < origins.length; i++) {
+                    var l = document.createElement('link');
+                    l.rel = 'preconnect';
+                    l.href = origins[i];
+                    l.crossOrigin = 'anonymous';
+                    head.appendChild(l);
+                    var d = document.createElement('link');
+                    d.rel = 'dns-prefetch';
+                    d.href = origins[i];
+                    head.appendChild(d);
+                }
+            } catch (e) {}
+        })();
+    """.trimIndent()
 
     val cosmeticFilterJs: String = """
         (function() {
@@ -439,7 +511,7 @@ object AdBlockEngine {
             } catch (e) {}
 
             cleanYouTubeAds();
-            setInterval(cleanYouTubeAds, 500);
+            setInterval(cleanYouTubeAds, 1200);
         })();
     """.trimIndent()
 
