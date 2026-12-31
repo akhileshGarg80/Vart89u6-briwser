@@ -7198,7 +7198,7 @@ HANDLERS.vedit = (root)=>{
     S.exporting = true;
     updateTopBar();
 
-    const mimes = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+    const mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     const mime = mimes.find(m=> { try{ return MediaRecorder.isTypeSupported(m); }catch{return false;} }) || '';
 
     let stream = null;
@@ -7243,20 +7243,93 @@ HANDLERS.vedit = (root)=>{
       const ext = type.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type });
       const dlUrl = trackUrl(URL.createObjectURL(blob));
-      const fname = `VeltrixCut_${Date.now()}.${ext}`;
-      // Auto trigger download
-      const a = document.createElement('a');
-      a.href = dlUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      const fname = `OmniXCut_${Date.now()}.${ext}`;
+      const sizeMb = (blob.size/1048576).toFixed(1);
+      const nativeBridge = (window.OmniXNative && typeof window.OmniXNative.beginVideoExport === 'function')
+        ? window.OmniXNative
+        : null;
 
-      modal.innerHTML = '';
-      const card = el('div',{class:'vxv-modal-card'});
-      card.append(el('h3',{style:'margin:0;font-size:17px;color:#6ee7b7'}, 'Video Ready!'));
-      card.append(el('div',{style:'font-size:11.5px;color:#94a3b8'}, `${fname} · ${(blob.size/1048576).toFixed(1)} MB`));
-      card.append(el('a',{href:dlUrl,download:fname,class:'vxv-btn pri',style:'text-decoration:none'}, 'Download Again'));
-      card.append(el('button',{class:'vxv-btn sec',type:'button',onclick:()=>modal.classList.add('hidden')}, 'Done'));
-      modal.append(card);
-      modal.classList.remove('hidden');
-      toast('Export saved!');
+      async function saveBlobToNativeGallery(targetBlob, targetName, targetMime, onProgress){
+        const sid = nativeBridge.beginVideoExport(targetName, targetMime);
+        if(!sid) return { ok:false, error:'Could not start gallery save' };
+        try{
+          const CHUNK_SIZE = 384 * 1024; // 384 KB binary slices (~512 KB base64) — safe for huge videos
+          let offset = 0;
+          while(offset < targetBlob.size){
+            const slice = targetBlob.slice(offset, offset + CHUNK_SIZE);
+            const buf = await slice.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            const step = 0x8000;
+            for(let i = 0; i < bytes.length; i += step){
+              bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+            }
+            const ok = nativeBridge.appendVideoExportChunk(sid, btoa(bin));
+            if(!ok) throw new Error('Chunk write failed');
+            offset += slice.size;
+            if(onProgress) onProgress(Math.min(100, Math.round((offset / targetBlob.size) * 100)));
+          }
+          const resRaw = nativeBridge.finishVideoExport(sid, targetName, targetMime);
+          return JSON.parse(resRaw || '{"ok":false}');
+        }catch(err){
+          try{ nativeBridge.cancelVideoExport(sid); }catch{}
+          return { ok:false, error: (err && err.message) || 'Save failed' };
+        }
+      }
+
+      if(nativeBridge){
+        modal.innerHTML = '';
+        const sCard = el('div',{class:'vxv-modal-card'});
+        sCard.append(el('h3',{style:'margin:0;font-size:16px'}, 'Saving to Gallery…'));
+        const sPct = el('div',{style:'font-size:11.5px;color:#94a3b8'}, `0% · ${sizeMb} MB`);
+        const sProg = el('div',{class:'vxv-prog'}, '<i style="width:0%"></i>');
+        sCard.append(sPct, sProg);
+        modal.append(sCard);
+        modal.classList.remove('hidden');
+
+        saveBlobToNativeGallery(blob, fname, type, (pct)=>{
+          sPct.textContent = `${pct}% · ${sizeMb} MB`;
+          sProg.firstElementChild.style.width = pct + '%';
+        }).then((res)=>{
+          modal.innerHTML = '';
+          const card = el('div',{class:'vxv-modal-card'});
+          if(res && res.ok){
+            card.append(el('h3',{style:'margin:0;font-size:17px;color:#6ee7b7'}, 'Saved to Videos!'));
+            card.append(el('div',{style:'font-size:12px;color:#e2e8f0;line-height:1.45'}, `${esc(res.name || fname)} · ${sizeMb} MB<br/><span style="color:#6ee7b7">Folder: ${esc(res.path || 'Movies/OmniXVideos')}</span>`));
+            toast('Saved to Movies/OmniXVideos!');
+          } else {
+            card.append(el('h3',{style:'margin:0;font-size:17px;color:#fca5a5'}, 'Save Failed'));
+            card.append(el('div',{style:'font-size:11.5px;color:#94a3b8'}, esc((res && res.error) || 'Please try again')));
+            toast('Could not save video to Gallery');
+          }
+          const btnAgain = el('button',{class:'vxv-btn pri',type:'button',onclick:()=>{
+            btnAgain.disabled = true;
+            btnAgain.textContent = 'Saving…';
+            saveBlobToNativeGallery(blob, `OmniXCut_${Date.now()}.${ext}`, type, null).then((r2)=>{
+              btnAgain.disabled = false;
+              btnAgain.textContent = r2 && r2.ok ? 'Saved Again ✓' : 'Save Again';
+              if(r2 && r2.ok) toast('Saved to Movies/OmniXVideos!');
+            });
+          }}, res && res.ok ? 'Save Copy Again' : 'Retry Save');
+          card.append(btnAgain);
+          card.append(el('button',{class:'vxv-btn sec',type:'button',onclick:()=>modal.classList.add('hidden')}, 'Done'));
+          modal.append(card);
+        });
+      } else {
+        // Web browser fallback download
+        const a = document.createElement('a');
+        a.href = dlUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+
+        modal.innerHTML = '';
+        const card = el('div',{class:'vxv-modal-card'});
+        card.append(el('h3',{style:'margin:0;font-size:17px;color:#6ee7b7'}, 'Video Ready!'));
+        card.append(el('div',{style:'font-size:11.5px;color:#94a3b8'}, `${esc(fname)} · ${sizeMb} MB`));
+        card.append(el('a',{href:dlUrl,download:fname,class:'vxv-btn pri',style:'text-decoration:none'}, 'Download Again'));
+        card.append(el('button',{class:'vxv-btn sec',type:'button',onclick:()=>modal.classList.add('hidden')}, 'Done'));
+        modal.append(card);
+        modal.classList.remove('hidden');
+        toast('Export saved!');
+      }
     };
 
     modal.innerHTML = '';

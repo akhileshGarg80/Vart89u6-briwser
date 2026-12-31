@@ -104,6 +104,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
     private var pendingExamImagePurpose: String = ExamStudioController.PURPOSE_PHOTO
+    private val videoExportSessions = java.util.concurrent.ConcurrentHashMap<String, java.io.File>()
     private var alarmPreviewPlayer: android.media.MediaPlayer? = null
     private var alarmPreviewStopRunnable: Runnable? = null
     private val alarmPreviewHandler = Handler(Looper.getMainLooper())
@@ -5857,6 +5858,148 @@ class MainActivity : AppCompatActivity() {
                     } catch (_: Exception) {
                         false
                     }
+                }
+
+                @JavascriptInterface
+                fun beginVideoExport(fileName: String?, mimeType: String?): String {
+                    return try {
+                        val dir = java.io.File(cacheDir, "omnix_exports").apply { if (!exists()) mkdirs() }
+                        // Clean up stale temp files older than 1 hour
+                        val cutoff = System.currentTimeMillis() - 3_600_000L
+                        dir.listFiles()?.forEach { f ->
+                            if (f.isFile && f.lastModified() < cutoff) {
+                                try { f.delete() } catch (_: Exception) {}
+                            }
+                        }
+                        val sessionId = "vid_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(6)}"
+                        val ext = if ((mimeType ?: "").contains("mp4", ignoreCase = true) || (fileName ?: "").endsWith(".mp4", ignoreCase = true)) "mp4" else "webm"
+                        val tempFile = java.io.File(dir, "$sessionId.$ext")
+                        if (tempFile.exists()) tempFile.delete()
+                        tempFile.createNewFile()
+                        videoExportSessions[sessionId] = tempFile
+                        sessionId
+                    } catch (_: Exception) {
+                        ""
+                    }
+                }
+
+                @JavascriptInterface
+                fun appendVideoExportChunk(sessionId: String?, base64Chunk: String?): Boolean {
+                    val id = sessionId?.trim().orEmpty()
+                    val chunk = base64Chunk?.trim().orEmpty()
+                    if (id.isEmpty() || chunk.isEmpty()) return false
+                    val tempFile = videoExportSessions[id] ?: return false
+                    return try {
+                        val b64 = if (chunk.contains(",")) chunk.substringAfter(",") else chunk
+                        val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                        java.io.FileOutputStream(tempFile, true).use { it.write(bytes) }
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+
+                @JavascriptInterface
+                fun finishVideoExport(sessionId: String?, fileName: String?, mimeType: String?): String {
+                    val id = sessionId?.trim().orEmpty()
+                    val tempFile = videoExportSessions.remove(id)
+                        ?: return org.json.JSONObject().apply {
+                            put("ok", false)
+                            put("error", "Export session not found")
+                        }.toString()
+                    if (!tempFile.exists() || tempFile.length() == 0L) {
+                        try { tempFile.delete() } catch (_: Exception) {}
+                        return org.json.JSONObject().apply {
+                            put("ok", false)
+                            put("error", "Empty video file")
+                        }.toString()
+                    }
+                    val isMp4 = (mimeType ?: "").contains("mp4", ignoreCase = true) ||
+                        (fileName ?: "").endsWith(".mp4", ignoreCase = true) ||
+                        tempFile.name.endsWith(".mp4", ignoreCase = true)
+                    val safeMime = if (isMp4) "video/mp4" else "video/webm"
+                    val ext = if (isMp4) "mp4" else "webm"
+                    val cleanName = (fileName?.trim().orEmpty()
+                        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                        .ifEmpty { "OmniXCut_${System.currentTimeMillis()}.$ext" })
+                        .let { if (it.endsWith(".mp4", true) || it.endsWith(".webm", true)) it else "$it.$ext" }
+
+                    return try {
+                        val displayPath = "Movies/OmniXVideos/$cleanName"
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            val values = android.content.ContentValues().apply {
+                                put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, cleanName)
+                                put(android.provider.MediaStore.Video.Media.MIME_TYPE, safeMime)
+                                put(
+                                    android.provider.MediaStore.Video.Media.RELATIVE_PATH,
+                                    "${android.os.Environment.DIRECTORY_MOVIES}/OmniXVideos"
+                                )
+                                put(android.provider.MediaStore.Video.Media.DATE_ADDED, System.currentTimeMillis() / 1000L)
+                                put(android.provider.MediaStore.Video.Media.DATE_MODIFIED, System.currentTimeMillis() / 1000L)
+                                put(android.provider.MediaStore.Video.Media.IS_PENDING, 1)
+                            }
+                            val resolver = applicationContext.contentResolver
+                            val uri = resolver.insert(
+                                android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                values
+                            ) ?: throw IllegalStateException("MediaStore insert failed")
+                            resolver.openOutputStream(uri)?.use { out ->
+                                java.io.FileInputStream(tempFile).use { input ->
+                                    input.copyTo(out, 64 * 1024)
+                                }
+                            } ?: throw IllegalStateException("Could not open MediaStore stream")
+                            values.clear()
+                            values.put(android.provider.MediaStore.Video.Media.IS_PENDING, 0)
+                            resolver.update(uri, values, null, null)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            val dir = java.io.File(
+                                android.os.Environment.getExternalStoragePublicDirectory(
+                                    android.os.Environment.DIRECTORY_MOVIES
+                                ),
+                                "OmniXVideos"
+                            )
+                            if (!dir.exists()) dir.mkdirs()
+                            val dest = java.io.File(dir, cleanName)
+                            java.io.FileInputStream(tempFile).use { input ->
+                                java.io.FileOutputStream(dest).use { out ->
+                                    input.copyTo(out, 64 * 1024)
+                                }
+                            }
+                            android.media.MediaScannerConnection.scanFile(
+                                applicationContext,
+                                arrayOf(dest.absolutePath),
+                                arrayOf(safeMime),
+                                null
+                            )
+                        }
+                        try { tempFile.delete() } catch (_: Exception) {}
+                        runOnUiThread {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Video saved to Movies/OmniXVideos!",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        org.json.JSONObject().apply {
+                            put("ok", true)
+                            put("path", displayPath)
+                            put("name", cleanName)
+                        }.toString()
+                    } catch (e: Exception) {
+                        try { tempFile.delete() } catch (_: Exception) {}
+                        org.json.JSONObject().apply {
+                            put("ok", false)
+                            put("error", e.message ?: "Save failed")
+                        }.toString()
+                    }
+                }
+
+                @JavascriptInterface
+                fun cancelVideoExport(sessionId: String?) {
+                    val id = sessionId?.trim().orEmpty()
+                    val tempFile = videoExportSessions.remove(id)
+                    try { tempFile?.delete() } catch (_: Exception) {}
                 }
 
                 @JavascriptInterface
