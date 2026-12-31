@@ -1571,9 +1571,13 @@ function closeHub(){
 /* ==================== CORE APPS + ROYAL LUDO ==================== */
 const CATS = [
   ['all','All'],
-  ['games','Games'],
   ['core','Tools'],
-  ['kids','Kids']
+  ['social','Social'],
+  ['work','Work & AI'],
+  ['life','Life & Shop'],
+  ['games','Games'],
+  ['kids','Kids'],
+  ['soon','Coming Soon']
 ];
 const APP_ICONS = {
   ludo: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="60" rx="10" fill="#ffffff"/><rect x="1" y="1" width="23" height="23" rx="3" fill="#e11d48"/><rect x="5" y="5" width="15" height="15" rx="2" fill="#fff"/><circle cx="9.2" cy="9.2" r="2.6" fill="#e11d48"/><circle cx="15.8" cy="9.2" r="2.6" fill="#e11d48"/><circle cx="9.2" cy="15.8" r="2.6" fill="#e11d48"/><circle cx="15.8" cy="15.8" r="2.6" fill="#e11d48"/><rect x="36" y="1" width="23" height="23" rx="3" fill="#16a34a"/><rect x="40" y="5" width="15" height="15" rx="2" fill="#fff"/><circle cx="44.2" cy="9.2" r="2.6" fill="#16a34a"/><circle cx="50.8" cy="9.2" r="2.6" fill="#16a34a"/><circle cx="44.2" cy="15.8" r="2.6" fill="#16a34a"/><circle cx="50.8" cy="15.8" r="2.6" fill="#16a34a"/><rect x="1" y="36" width="23" height="23" rx="3" fill="#2563eb"/><rect x="5" y="40" width="15" height="15" rx="2" fill="#fff"/><circle cx="9.2" cy="44.2" r="2.6" fill="#2563eb"/><circle cx="15.8" cy="44.2" r="2.6" fill="#2563eb"/><circle cx="9.2" cy="50.8" r="2.6" fill="#2563eb"/><circle cx="15.8" cy="50.8" r="2.6" fill="#2563eb"/><rect x="36" y="36" width="23" height="23" rx="3" fill="#eab308"/><rect x="40" y="40" width="15" height="15" rx="2" fill="#fff"/><circle cx="44.2" cy="44.2" r="2.6" fill="#eab308"/><circle cx="50.8" cy="44.2" r="2.6" fill="#eab308"/><circle cx="44.2" cy="50.8" r="2.6" fill="#eab308"/><circle cx="50.8" cy="50.8" r="2.6" fill="#eab308"/><rect x="28" y="5" width="4" height="19" fill="#16a34a"/><rect x="28" y="36" width="4" height="19" fill="#2563eb"/><rect x="5" y="28" width="19" height="4" fill="#e11d48"/><rect x="36" y="28" width="19" height="4" fill="#eab308"/><g stroke="#cbd5e1" stroke-width=".6" fill="none"><path d="M24 1h12v58H24zM1 24h58v12H1zM28 1v58M32 1v58M1 28h58M1 32h58"/></g><polygon points="24,24 36,24 30,30" fill="#16a34a"/><polygon points="36,24 36,36 30,30" fill="#eab308"/><polygon points="24,36 36,36 30,30" fill="#2563eb"/><polygon points="24,24 24,36 30,30" fill="#e11d48"/><circle cx="30" cy="30" r="2.3" fill="#fff"/></svg>`,
@@ -1594,9 +1598,11 @@ const APP_ICONS = {
   vedit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M8 5v14M16 5v14"/><path d="m10.8 9.6 4 2.4-4 2.4V9.6Z" fill="currentColor" stroke="none"/></svg>`,
   painting: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.2A3.8 3.8 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>`,
   alarm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.6"/><path d="M5 3 2.5 5.5M19 3l2.5 2.5M6.5 19.5 5 21M17.5 19.5 19 21"/></svg>`,
-  reminder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M21 5.5c.7.9 1 2 1 3.2M3 5.5C2.3 6.4 2 7.5 2 8.7"/></svg>`
+  reminder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M21 5.5c.7.9 1 2 1 3.2M3 5.5C2.3 6.4 2 7.5 2 8.7"/></svg>`,
+  focus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`
 };
 const APPS = [
+  {id:'focus',name:'Study Focus',short:'Lock & Study',cat:'core',ico:'🎯',fg:'#6ee7b7',bg:'rgba(16,185,129,.18)',bd:'rgba(52,211,153,.35)',g:'#10b981,#06b6d4',sub:'Focus Timer · Block Reels · Streak',full:true},
   {id:'ludo',name:'Royal Ludo',short:'Board',cat:'games',ico:'🎲',fg:'#fca5a5',bg:'rgba(248,113,113,.14)',bd:'rgba(248,113,113,.22)',g:'#ef4444,#f59e0b',sub:'Offline · Full Screen · 2-4P',full:true},
   {id:'carrom',name:'Royal Carrom',short:'Physics',cat:'games',ico:'🎯',fg:'#fcd34d',bg:'rgba(251,191,36,.13)',bd:'rgba(251,191,36,.21)',g:'#d97706,#92400e',sub:'Real Physics · AI & 2-4P',full:true},
   {id:'snakes',name:'Snakes',short:'3D Dice',cat:'games',ico:'🐍',fg:'#86efac',bg:'rgba(74,222,128,.13)',bd:'rgba(74,222,128,.20)',g:'#10b981,#eab308',sub:'Power-Ups · 3D Dice · 2-4P',full:true},
@@ -1615,7 +1621,54 @@ const APPS = [
   {id:'p2p',name:'P2P Chat',short:'Private',cat:'core',ico:'💬',fg:'#a5b4fc',bg:'rgba(129,140,248,.13)',bd:'rgba(129,140,248,.22)',g:'#6366f1,#9333ea',sub:'Direct peer chat',native:'turboapp://p2p-chat',web:'https://p2pchat-lake.vercel.app/'},
   {id:'notes',name:'Quick Notes',short:'Offline',cat:'core',ico:'📒',fg:'#fde68a',bg:'rgba(252,211,77,.12)',bd:'rgba(252,211,77,.20)',g:'#eab308,#a16207',sub:'Smart notes & checklists',full:true},
   {id:'calc',name:'Calculator',short:'Math',cat:'core',ico:'🧮',fg:'#d4d4d8',bg:'rgba(255,255,255,.075)',bd:'rgba(255,255,255,.13)',g:'#6366f1,#312e81',sub:'Precision scientific calc',full:true},
-  {id:'github',name:'GitHub',short:'Profiles',cat:'core',ico:'🐙',fg:'#e4e4e7',bg:'rgba(165,180,252,.13)',bd:'rgba(165,180,252,.24)',g:'#6366f1,#18181b',sub:'Search users · Followers · Repos',full:true}
+  {id:'github',name:'GitHub',short:'Profiles',cat:'core',ico:'🐙',fg:'#e4e4e7',bg:'rgba(165,180,252,.13)',bd:'rgba(165,180,252,.24)',g:'#6366f1,#18181b',sub:'Search users · Followers · Repos',full:true},
+  // ---- 30 Native-Feel Full-Screen Web Apps (Permanent Login + Hold Bottom -> App Store) ----
+  {id:'wa_instagram',name:'Instagram',short:'Social',cat:'social',ico:'📷',g:'#f97316,#ec4899',sub:'Reels · DMs · Full App',native:'https://www.instagram.com/',web:'https://www.instagram.com/',webapp:true},
+  {id:'wa_facebook',name:'Facebook',short:'Social',cat:'social',ico:'📘',g:'#1877f2,#0d47a1',sub:'Feed · Marketplace · Full App',native:'https://m.facebook.com/',web:'https://m.facebook.com/',webapp:true},
+  {id:'wa_x',name:'X (Twitter)',short:'News',cat:'social',ico:'𝕏',g:'#1e293b,#09090b',sub:'Live feed · Trending',native:'https://x.com/',web:'https://x.com/',webapp:true},
+  {id:'wa_whatsapp',name:'WhatsApp',short:'Chats',cat:'social',ico:'💬',g:'#22c55e,#15803d',sub:'WhatsApp Web · Full App',native:'https://web.whatsapp.com/',web:'https://web.whatsapp.com/',webapp:true},
+  {id:'wa_telegram',name:'Telegram',short:'Chats',cat:'social',ico:'✈️',g:'#38bdf8,#0284c7',sub:'Channels · Files · Fast',native:'https://web.telegram.org/',web:'https://web.telegram.org/',webapp:true},
+  {id:'wa_snapchat',name:'Snapchat',short:'Snaps',cat:'social',ico:'👻',g:'#facc15,#eab308',sub:'Snaps · Chats Web',native:'https://web.snapchat.com/',web:'https://web.snapchat.com/',webapp:true},
+  {id:'wa_threads',name:'Threads',short:'Posts',cat:'social',ico:'🧵',g:'#334155,#0f172a',sub:'Meta micro-blog',native:'https://www.threads.net/',web:'https://www.threads.net/',webapp:true},
+  {id:'wa_reddit',name:'Reddit',short:'Forums',cat:'social',ico:'🤖',g:'#f97316,#c2410c',sub:'Communities & discussions',native:'https://www.reddit.com/',web:'https://www.reddit.com/',webapp:true},
+  {id:'wa_linkedin',name:'LinkedIn',short:'Jobs',cat:'social',ico:'💼',g:'#0ea5e9,#1d4ed8',sub:'Jobs · Network · Profile',native:'https://www.linkedin.com/',web:'https://www.linkedin.com/',webapp:true},
+  {id:'wa_pinterest',name:'Pinterest',short:'Ideas',cat:'social',ico:'📌',g:'#ef4444,#991b1b',sub:'Wallpapers · Design ideas',native:'https://in.pinterest.com/',web:'https://in.pinterest.com/',webapp:true},
+  {id:'wa_gmail',name:'Gmail',short:'Email',cat:'work',ico:'✉️',g:'#ef4444,#b91c1c',sub:'Full mobile Gmail inbox',native:'https://mail.google.com/',web:'https://mail.google.com/',webapp:true},
+  {id:'wa_gdrive',name:'Google Drive',short:'Cloud',cat:'work',ico:'📁',g:'#3b82f6,#10b981',sub:'Cloud files & backups',native:'https://drive.google.com/',web:'https://drive.google.com/',webapp:true},
+  {id:'wa_gdocs',name:'Google Docs',short:'Docs',cat:'work',ico:'📄',g:'#2563eb,#1e40af',sub:'Write & edit documents',native:'https://docs.google.com/',web:'https://docs.google.com/',webapp:true},
+  {id:'wa_gkeep',name:'Google Keep',short:'Notes',cat:'work',ico:'🗒️',g:'#f59e0b,#d97706',sub:'Quick synced notes',native:'https://keep.google.com/',web:'https://keep.google.com/',webapp:true},
+  {id:'wa_gmaps',name:'Google Maps',short:'Maps',cat:'work',ico:'🗺️',g:'#10b981,#0284c7',sub:'Directions · Traffic · Places',native:'https://maps.google.com/',web:'https://maps.google.com/',webapp:true},
+  {id:'wa_gcalendar',name:'Calendar',short:'Schedule',cat:'work',ico:'📅',g:'#3b82f6,#6366f1',sub:'Events & schedules',native:'https://calendar.google.com/',web:'https://calendar.google.com/',webapp:true},
+  {id:'wa_gtranslate',name:'Translate',short:'Languages',cat:'work',ico:'🌐',g:'#0ea5e9,#2563eb',sub:'Hindi ↔ English & 100+ langs',native:'https://translate.google.com/',web:'https://translate.google.com/',webapp:true},
+  {id:'wa_wikipedia',name:'Wikipedia',short:'Study',cat:'work',ico:'📚',g:'#64748b,#334155',sub:'Encyclopedia for students',native:'https://en.m.wikipedia.org/',web:'https://en.m.wikipedia.org/',webapp:true},
+  {id:'wa_chatgpt',name:'ChatGPT',short:'AI',cat:'work',ico:'✨',g:'#10b981,#0f766e',sub:'AI chat & study helper',native:'https://chatgpt.com/',web:'https://chatgpt.com/',webapp:true},
+  {id:'wa_canva',name:'Canva',short:'Design',cat:'work',ico:'🎨',g:'#06b6d4,#8b5cf6',sub:'Posters · Thumbnails · CV',native:'https://www.canva.com/',web:'https://www.canva.com/',webapp:true},
+  {id:'wa_spotify',name:'Spotify',short:'Music',cat:'life',ico:'🎧',g:'#22c55e,#14532d',sub:'Playlists & podcasts',native:'https://open.spotify.com/',web:'https://open.spotify.com/',webapp:true},
+  {id:'wa_jiocinema',name:'JioCinema',short:'Video',cat:'life',ico:'📺',g:'#ec4899,#7e22ce',sub:'Movies · Shows · Cricket',native:'https://www.jiocinema.com/',web:'https://www.jiocinema.com/',webapp:true},
+  {id:'wa_netflix',name:'Netflix',short:'Stream',cat:'life',ico:'🍿',g:'#dc2626,#7f1d1d',sub:'Movies & web series',native:'https://www.netflix.com/',web:'https://www.netflix.com/',webapp:true},
+  {id:'wa_amazon',name:'Amazon',short:'Shop',cat:'life',ico:'🛒',g:'#f59e0b,#1e293b',sub:'Deals · Fast delivery',native:'https://www.amazon.in/',web:'https://www.amazon.in/',webapp:true},
+  {id:'wa_flipkart',name:'Flipkart',short:'Shop',cat:'life',ico:'🛍️',g:'#2563eb,#eab308',sub:'Mobiles · Fashion · Offers',native:'https://www.flipkart.com/',web:'https://www.flipkart.com/',webapp:true},
+  {id:'wa_meesho',name:'Meesho',short:'Shop',cat:'life',ico:'🏷️',g:'#ec4899,#9d174d',sub:'Budget shopping deals',native:'https://www.meesho.com/',web:'https://www.meesho.com/',webapp:true},
+  {id:'wa_zomato',name:'Zomato',short:'Food',cat:'life',ico:'🍕',g:'#ef4444,#b91c1c',sub:'Order food & dining',native:'https://www.zomato.com/',web:'https://www.zomato.com/',webapp:true},
+  {id:'wa_swiggy',name:'Swiggy',short:'Food',cat:'life',ico:'🍔',g:'#f97316,#ea580c',sub:'Food & Instamart',native:'https://www.swiggy.com/',web:'https://www.swiggy.com/',webapp:true},
+  {id:'wa_irctc',name:'IRCTC Rail',short:'Trains',cat:'life',ico:'🚆',g:'#0284c7,#1e3a8a',sub:'Book train tickets & PNR',native:'https://www.irctc.co.in/',web:'https://www.irctc.co.in/',webapp:true},
+  {id:'wa_makemytrip',name:'MakeMyTrip',short:'Travel',cat:'life',ico:'🛫',g:'#ef4444,#1d4ed8',sub:'Flights · Hotels · Bus',native:'https://www.makemytrip.com/',web:'https://www.makemytrip.com/',webapp:true},
+  // ---- 15 Coming Soon Built-in Play-Store Alternatives ----
+  {id:'cs_pdf',name:'PDF Studio',short:'Coming Soon',cat:'soon',ico:'📑',g:'#ef4444,#7f1d1d',sub:'Merge, Split, Compress & Sign PDFs',soon:true},
+  {id:'cs_scan',name:'Doc Scanner',short:'Coming Soon',cat:'soon',ico:'📷',g:'#0ea5e9,#0369a1',sub:'CamScanner alternative · HD Scan to PDF',soon:true},
+  {id:'cs_qr',name:'QR & Barcode',short:'Coming Soon',cat:'soon',ico:'🔳',g:'#6366f1,#312e81',sub:'Fast scanner & custom QR generator',soon:true},
+  {id:'cs_vault',name:'Vault Locker',short:'Coming Soon',cat:'soon',ico:'🔐',g:'#10b981,#065f46',sub:'Hide private photos, videos & docs',soon:true},
+  {id:'cs_expense',name:'Expense Tracker',short:'Coming Soon',cat:'soon',ico:'💰',g:'#eab308,#a16207',sub:'Daily budget, UPI notes & monthly charts',soon:true},
+  {id:'cs_habit',name:'Habit Tracker',short:'Coming Soon',cat:'soon',ico:'🔥',g:'#f97316,#be123c',sub:'Daily goals, streaks & consistency log',soon:true},
+  {id:'cs_recorder',name:'Voice Recorder',short:'Coming Soon',cat:'soon',ico:'🎙️',g:'#ec4899,#7e22ce',sub:'HD offline audio notes & noise filter',soon:true},
+  {id:'cs_unit',name:'Unit Converter',short:'Coming Soon',cat:'soon',ico:'⚖️',g:'#06b6d4,#0e7490',sub:'Currency, land area, weight & speed',soon:true},
+  {id:'cs_weather',name:'Weather Live',short:'Coming Soon',cat:'soon',ico:'⛅',g:'#38bdf8,#1d4ed8',sub:'Forecast, AQI & rain alerts',soon:true},
+  {id:'cs_wall',name:'Wallpaper HD',short:'Coming Soon',cat:'soon',ico:'🖼️',g:'#8b5cf6,#ec4899',sub:'4K AMOLED walls & custom themes',soon:true},
+  {id:'cs_files',name:'File Manager',short:'Coming Soon',cat:'soon',ico:'🗂️',g:'#f59e0b,#b45309',sub:'Clean junk, Zip/Unzip & organize files',soon:true},
+  {id:'cs_pass',name:'Password Vault',short:'Coming Soon',cat:'soon',ico:'🗝️',g:'#14b8a6,#115e59',sub:'Offline encrypted password manager',soon:true},
+  {id:'cs_resume',name:'Resume Builder',short:'Coming Soon',cat:'soon',ico:'📋',g:'#3b82f6,#4338ca',sub:'ATS job CV & resume maker to PDF',soon:true},
+  {id:'cs_emi',name:'Age & EMI Calc',short:'Coming Soon',cat:'soon',ico:'🏦',g:'#22c55e,#15803d',sub:'Loan EMI, SIP, GST & exact age tool',soon:true},
+  {id:'cs_phrase',name:'Offline Translator',short:'Coming Soon',cat:'soon',ico:'🗣️',g:'#a855f7,#6d28d9',sub:'Zero-data Hindi ↔ English phrasebook',soon:true}
 ];
 
 let curCat='all', curSearch='';
@@ -1630,7 +1683,7 @@ function getAppSvg(a){
   return APP_ICONS[a.id] || a.ico;
 }
 function makeTile(a, idx=0){
-  const delay = Math.min(idx * 22, 160);
+  const delay = Math.min(idx * 18, 140);
   if(a.id === 'ludo'){
     return el('button',{class:'tile',type:'button',style:`animation-delay:${delay}ms`,onclick:()=>launchApp(a)},
       `<div class="tico ludo-real">${getAppSvg(a)}</div>
@@ -1639,8 +1692,13 @@ function makeTile(a, idx=0){
          <div class="tcat">${esc(a.short||a.sub)}</div>
        </div>`);
   }
-  return el('button',{class:'tile',type:'button',style:`animation-delay:${delay}ms`,onclick:()=>launchApp(a)},
-    `<div class="tico" style="background:linear-gradient(145deg,${a.g});border:1.5px solid rgba(255,255,255,.65);color:#ffffff">${getAppSvg(a)}</div>
+  const soonBadge = a.soon ? `<span style="position:absolute;top:5px;right:5px;font-size:8.5px;font-weight:900;letter-spacing:.06em;padding:2px 5px;border-radius:99px;background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.55);color:#bae6fd">SOON</span>` : '';
+  const extraStyle = a.soon ? 'position:relative;opacity:.78;' : (a.webapp ? 'position:relative;' : '');
+  const webTag = a.webapp && typeof window.__omnixIsAppFocusLocked === 'function' && window.__omnixIsAppFocusLocked(a.id)
+    ? `<span style="position:absolute;top:5px;right:5px;font-size:9px;font-weight:900;padding:2px 5px;border-radius:99px;background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.7);color:#a7f3d0">🔒</span>`
+    : '';
+  return el('button',{class:'tile',type:'button',style:`animation-delay:${delay}ms;${extraStyle}`,onclick:()=>launchApp(a)},
+    `${soonBadge}${webTag}<div class="tico" style="background:linear-gradient(145deg,${a.g});border:1.5px solid rgba(255,255,255,.65);color:#ffffff">${getAppSvg(a)}</div>
      <div class="tmeta">
        <div class="tname">${esc(a.name)}</div>
        <div class="tcat">${esc(a.short||a.sub)}</div>
@@ -1654,15 +1712,17 @@ function renderCats(){
 }
 function renderGrid(){
   const q=curSearch.trim().toLowerCase();
-  const gCnt = APPS.filter(a=>a.cat==='games'||a.cat==='kids').length;
   const cCnt = APPS.filter(a=>a.cat==='core').length;
-  $('#hubCountText').textContent=`${cCnt} tools · ${gCnt} games & kids`;
+  const wCnt = APPS.filter(a=>a.webapp).length;
+  const gCnt = APPS.filter(a=>a.cat==='games'||a.cat==='kids').length;
+  const sCnt = APPS.filter(a=>a.soon).length;
+  $('#hubCountText').textContent=`${cCnt} tools · ${wCnt} apps · ${gCnt} games · ${sCnt} soon`;
 
   const host=$('#appGrid'); host.innerHTML='';
 
   if(curCat==='all' && !q){
     const recIds = getRecentList();
-    const recApps = recIds.map(id=>APPS.find(x=>x.id===id)).filter(Boolean).slice(0,6);
+    const recApps = recIds.map(id=>APPS.find(x=>x.id===id)).filter(x=>x && !x.soon).slice(0,6);
     if(recApps.length){
       host.appendChild(el('div',{class:'hub-sec-hdr first'},`<h2>Recent</h2><span>${recApps.length}</span>`));
       const strip = el('div',{class:'hub-rec-strip'});
@@ -1676,22 +1736,35 @@ function renderGrid(){
       host.appendChild(el('div',{class:'hub-divider'}));
     }
 
-    const playItems = APPS.filter(a=>a.cat==='games' || a.cat==='kids');
     const toolItems = APPS.filter(a=>a.cat==='core');
+    const webItems = APPS.filter(a=>a.webapp);
+    const playItems = APPS.filter(a=>a.cat==='games' || a.cat==='kids');
+    const soonItems = APPS.filter(a=>a.soon);
 
-    host.appendChild(el('div',{class:'hub-sec-hdr'+(recApps.length?'':' first')},`<h2>Play &amp; Learn</h2><span>${playItems.length}</span>`));
+    host.appendChild(el('div',{class:'hub-sec-hdr'+(recApps.length?'':' first')},`<h2>Tools &amp; Vault</h2><span>${toolItems.length}</span>`));
+    const toolGrid = el('div',{class:'grid'});
+    toolItems.forEach((a,i)=> toolGrid.appendChild(makeTile(a,i)));
+    host.appendChild(toolGrid);
+
+    host.appendChild(el('div',{class:'hub-divider'}));
+    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Daily Apps · Full Screen</h2><span>${webItems.length}</span>`));
+    const webGrid = el('div',{class:'grid'});
+    webItems.forEach((a,i)=> webGrid.appendChild(makeTile(a,i)));
+    host.appendChild(webGrid);
+
+    host.appendChild(el('div',{class:'hub-divider'}));
+    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Play &amp; Learn</h2><span>${playItems.length}</span>`));
     const playGrid = el('div',{class:'grid'});
     playItems.forEach((a,i)=> playGrid.appendChild(makeTile(a,i)));
     host.appendChild(playGrid);
 
     host.appendChild(el('div',{class:'hub-divider'}));
+    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Coming Soon Alternatives</h2><span>${soonItems.length}</span>`));
+    const soonGrid = el('div',{class:'grid'});
+    soonItems.forEach((a,i)=> soonGrid.appendChild(makeTile(a,i)));
+    host.appendChild(soonGrid);
 
-    host.appendChild(el('div',{class:'hub-sec-hdr'},`<h2>Tools &amp; Vault</h2><span>${toolItems.length}</span>`));
-    const toolGrid = el('div',{class:'grid'});
-    toolItems.forEach((a,i)=> toolGrid.appendChild(makeTile(a,i+playItems.length)));
-    host.appendChild(toolGrid);
-
-    host.appendChild(el('div',{class:'hub-foot'},'OmniX · Private & offline'));
+    host.appendChild(el('div',{class:'hub-foot'},'OmniX Super App · Hold bottom bar inside any app to return here'));
     return;
   }
 
@@ -1706,6 +1779,14 @@ function renderGrid(){
 }
 let launchedDirect = false;
 function launchApp(a, isDirect = false){
+  if(a.soon){
+    if(typeof window.__omnixShowComingSoon === 'function') window.__omnixShowComingSoon(a);
+    return;
+  }
+  if(a.webapp && typeof window.__omnixIsAppFocusLocked === 'function' && window.__omnixIsAppFocusLocked(a.id)){
+    if(typeof window.__omnixShowFocusShield === 'function') window.__omnixShowFocusShield(a);
+    return;
+  }
   launchedDirect = Boolean(isDirect);
   recordRecentApp(a.id);
   if(a.native){openNative(a.native,a.web);return;}
@@ -14742,6 +14823,391 @@ HANDLERS.applock = (root)=>{
     setCleanup(()=>{
       if(liveTimer) clearInterval(liveTimer);
       if(hasNative()) window.OmniXNative.stopReminderPreview(); else stopWebAudio();
+    });
+  };
+})();
+
+/* =========================================================================
+   STUDY FOCUS MODE (Attractive Timer + Lock Distracting Apps + Streaks)
+   ========================================================================= */
+(function(){
+  const FSTYLE = 'omnix-focus-style-v1';
+  const F_STATE_KEY = 'omnix_focus_state_web_v1';
+  const F_STATS_KEY = 'omnix_focus_stats_web_v1';
+  const LOCKABLE_IDS = ['wa_instagram','wa_facebook','wa_x','wa_whatsapp','wa_telegram','wa_snapchat','wa_threads','wa_reddit','wa_netflix','wa_jiocinema','wa_zomato','wa_swiggy'];
+  const DEFAULT_LOCKED = ['wa_instagram','wa_facebook','wa_x','wa_snapchat','wa_threads','wa_reddit','wa_netflix','wa_jiocinema'];
+  const QUOTES = [
+    'Abhi focus kar lo — sapne kal intezaar nahi karte.',
+    'Sirf 1 session aur… streak tootni nahi chahiye!',
+    'Toppers distraction ko baad ke liye chhod dete hain.',
+    'Scroll karne se marks nahi badhte — 1 topic aur complete karo!',
+    'Aaj ki mehnat kal ka result banegi.'
+  ];
+  const hasFocusNative = ()=> Boolean(window.OmniXNative && typeof window.OmniXNative.getFocusStateJson === 'function');
+
+  function ensureFocusCss(){
+    if(document.getElementById(FSTYLE)) return;
+    const st = document.createElement('style');
+    st.id = FSTYLE;
+    st.textContent = `
+      .fc-shell{position:relative;display:flex;flex-direction:column;height:100%;min-height:100vh;width:100%;background:radial-gradient(circle at 20% 0%,rgba(16,185,129,.22),transparent 42%),radial-gradient(circle at 85% 15%,rgba(6,182,212,.18),transparent 44%),#041016;color:#f8fafc;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;user-select:none;}
+      .fc-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;flex-shrink:0;}
+      .fc-btn-ico{width:40px;height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f8fafc;display:grid;place-items:center;font-size:18px;cursor:pointer;}
+      .fc-scroll{flex:1;overflow-y:auto;padding:4px 14px 36px;-webkit-overflow-scrolling:touch;}
+      .fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+      .fc-stat{border-radius:18px;padding:11px 10px;text-align:center;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);}
+      .fc-stat b{display:block;font-size:19px;font-weight:800;color:#6ee7b7;font-variant-numeric:tabular-nums;}
+      .fc-stat span{display:block;font-size:10.5px;color:rgba(226,232,240,.65);margin-top:2px;font-weight:600;}
+      .fc-dial-card{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:28px;padding:22px 16px 20px;background:linear-gradient(160deg,rgba(16,185,129,.12),rgba(6,182,212,.06) 55%,rgba(255,255,255,.02));border:1px solid rgba(52,211,153,.28);box-shadow:0 18px 46px rgba(0,0,0,.4);margin-bottom:14px;}
+      .fc-ring-box{position:relative;width:214px;height:214px;display:grid;place-items:center;}
+      .fc-ring-box svg{position:absolute;inset:0;transform:rotate(-90deg);}
+      .fc-time-big{font-size:48px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;}
+      .fc-time-sub{font-size:12px;color:#a7f3d0;margin-top:6px;font-weight:700;text-align:center;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .fc-durs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px;}
+      .fc-chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:12px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+      .fc-chip.on{background:linear-gradient(135deg,rgba(16,185,129,.42),rgba(6,182,212,.38));border-color:#6ee7b7;color:#fff;}
+      .fc-input{width:100%;box-sizing:border-box;border-radius:15px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);color:#fff;padding:12px 14px;font-size:14px;outline:none;margin-top:12px;}
+      .fc-input:focus{border-color:#10b981;}
+      .fc-cta{width:100%;border:none;border-radius:99px;padding:16px;font-size:15.5px;font-weight:800;color:#041417;cursor:pointer;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 12px 30px rgba(16,185,129,.35);margin-top:14px;}
+      .fc-card{border-radius:22px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);margin-bottom:12px;}
+      .fc-card h5{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a7f3d0;display:flex;justify-content:space-between;align-items:center;}
+      .fc-lock-grid{display:flex;flex-wrap:wrap;gap:6px;}
+      .fc-sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;}
+      .fc-sw{width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;border:none;cursor:pointer;flex-shrink:0;}
+      .fc-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s transform;}
+      .fc-sw.on{background:linear-gradient(135deg,#10b981,#06b6d4);}
+      .fc-sw.on::after{transform:translateX(20px);}
+      .fc-shield-ov{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 24px 36px;background:radial-gradient(circle at 50% 35%,rgba(16,185,129,.28),#041016 70%);color:#fff;text-align:center;}
+      .fc-pulse{width:154px;height:154px;border-radius:50%;border:2px solid #10b981;display:grid;place-items:center;font-size:52px;box-shadow:0 0 42px rgba(16,185,129,.38);animation:fcPulse 1.5s ease-in-out infinite alternate;}
+      @keyframes fcPulse{from{transform:scale(.94)}to{transform:scale(1.07)}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  function todayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function loadFocusState(){
+    let obj = {};
+    try{
+      const raw = hasFocusNative() ? window.OmniXNative.getFocusStateJson() : localStorage.getItem(F_STATE_KEY);
+      obj = raw ? JSON.parse(raw) : {};
+    }catch{ obj = {}; }
+    if(obj.active && Number(obj.endAtMs||0) <= Date.now()){
+      obj.active = false;
+      saveFocusState(obj);
+    }
+    return {
+      active: Boolean(obj.active),
+      endAtMs: Number(obj.endAtMs) || 0,
+      totalMinutes: Number(obj.totalMinutes) || 25,
+      subject: obj.subject || 'Self Study',
+      lockedAppIds: Array.isArray(obj.lockedAppIds) ? obj.lockedAppIds : [...DEFAULT_LOCKED],
+      hideYtShorts: obj.hideYtShorts !== false
+    };
+  }
+  function saveFocusState(st){
+    const raw = JSON.stringify(st);
+    try{ localStorage.setItem(F_STATE_KEY, raw); }catch{}
+    if(hasFocusNative()){ try{ window.OmniXNative.setFocusStateJson(raw); }catch{} }
+  }
+  function loadFocusStats(){
+    let s = {};
+    try{
+      const raw = hasFocusNative() ? window.OmniXNative.getFocusStatsJson() : localStorage.getItem(F_STATS_KEY);
+      s = raw ? JSON.parse(raw) : {};
+    }catch{ s = {}; }
+    return {
+      streakDays: Number(s.streakDays) || 0,
+      lastStudyDate: s.lastStudyDate || '',
+      totalMinutes: Number(s.totalMinutes) || 0,
+      todayDate: s.todayDate === todayStr() ? s.todayDate : todayStr(),
+      todayMinutes: s.todayDate === todayStr() ? (Number(s.todayMinutes) || 0) : 0,
+      sessionsToday: s.todayDate === todayStr() ? (Number(s.sessionsToday) || 0) : 0
+    };
+  }
+  function recordCompletedSession(mins){
+    const st = loadFocusStats();
+    const today = todayStr();
+    const yest = new Date(Date.now() - 86400000);
+    const yStr = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
+    if(st.lastStudyDate !== today){
+      st.streakDays = st.lastStudyDate === yStr ? st.streakDays + 1 : 1;
+      st.lastStudyDate = today;
+    }
+    st.todayDate = today;
+    st.todayMinutes += mins;
+    st.totalMinutes += mins;
+    st.sessionsToday += 1;
+    const raw = JSON.stringify(st);
+    try{ localStorage.setItem(F_STATS_KEY, raw); }catch{}
+    if(hasFocusNative()){ try{ window.OmniXNative.saveFocusStatsJson(raw); }catch{} }
+    return st;
+  }
+
+  // Expose checks for App Store grid & launchApp()
+  window.__omnixIsAppFocusLocked = (appId)=>{
+    const st = loadFocusState();
+    return st.active && st.endAtMs > Date.now() && st.lockedAppIds.includes(appId);
+  };
+  window.__omnixShowFocusShield = (app)=>{
+    ensureFocusCss();
+    const st = loadFocusState();
+    const old = document.getElementById('omnix-fc-shield');
+    if(old) old.remove();
+    const ov = el('div',{id:'omnix-fc-shield',class:'fc-shield-ov'});
+    const q = QUOTES[Math.floor(Date.now()/10000) % QUOTES.length];
+    const tEl = el('div',{style:'font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;'},'00:00');
+    const top = el('div',{}, `<div style="font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#6ee7b7">STUDY FOCUS LOCKED</div><div style="font-size:24px;font-weight:800;margin-top:14px">${esc(app.name)} is paused</div><div style="font-size:13.5px;color:#67e8f9;margin-top:4px">Goal: ${esc(st.subject)}</div>`);
+    const mid = el('div',{style:'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:340px;'}, `<div class="fc-pulse">🎯</div>`);
+    mid.append(tEl, el('div',{style:'font-size:14px;color:#e2e8f0;background:rgba(255,255,255,.07);border:1px solid rgba(103,232,249,.26);border-radius:18px;padding:14px 16px;line-height:1.45;font-style:italic;'}, `“${esc(q)}”`));
+    const bot = el('div',{style:'width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;'});
+    let tickId = null;
+    const closeShield = ()=>{ if(tickId) clearInterval(tickId); ov.remove(); };
+    bot.append(
+      el('button',{class:'fc-cta',style:'margin-top:0',onclick:()=>{ closeShield(); window.__omnixLaunchById('focus', false); }},'Back to Study Focus'),
+      el('button',{style:'width:100%;border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:13px;background:rgba(255,255,255,.06);color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;',onclick:()=>{
+        const cur = loadFocusState(); cur.active = false; cur.endAtMs = 0; saveFocusState(cur);
+        closeShield(); renderGrid();
+      }},'End Focus Session')
+    );
+    ov.append(top, mid, bot);
+    document.body.appendChild(ov);
+    const upd = ()=>{
+      const rem = Math.max(0, Math.floor((st.endAtMs - Date.now())/1000));
+      if(rem <= 0){ closeShield(); renderGrid(); return; }
+      tEl.textContent = `${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`;
+    };
+    upd();
+    tickId = setInterval(upd, 500);
+  };
+
+  window.__omnixShowComingSoon = (app)=>{
+    ensureFocusCss();
+    const old = document.getElementById('omnix-soon-modal');
+    if(old) old.remove();
+    const bg = el('div',{style:'position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(8px);z-index:9990;display:flex;align-items:flex-end;justify-content:center;',id:'omnix-soon-modal'});
+    bg.addEventListener('click', (e)=>{ if(e.target===bg) bg.remove(); });
+    const card = el('div',{style:'width:100%;max-width:480px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#111a2e,#070b14);border-top:1px solid rgba(56,189,248,.35);padding:20px 20px 28px;text-align:center;color:#f8fafc;'});
+    card.innerHTML = `<div style="width:62px;height:62px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,${esc(app.g)});border:1.5px solid rgba(255,255,255,.55)">${esc(app.ico)}</div>
+      <div style="display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;padding:3px 9px;border-radius:99px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.5);color:#bae6fd;margin-bottom:8px;">COMING SOON</div>
+      <h3 style="margin:0;font-size:20px;font-weight:800;">${esc(app.name)}</h3>
+      <p style="margin:8px 0 18px;font-size:13px;color:rgba(226,232,240,.75);line-height:1.45;">${esc(app.sub)}<br/>No separate Play Store download needed — built directly inside OmniX in a future update!</p>`;
+    card.appendChild(el('button',{class:'fc-cta',style:'margin-top:0;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;',onclick:()=>bg.remove()},'Got it'));
+    bg.appendChild(card);
+    document.body.appendChild(bg);
+  };
+
+  // Offline Ambient Sound Synthesizer (Rain / Brown Noise / Calm Drone)
+  let ambCtx = null, ambNode = null, ambGain = null;
+  function setAmbient(kind){
+    try{ if(ambNode){ ambNode.stop(); ambNode.disconnect(); ambNode = null; } }catch{}
+    if(!kind || kind === 'off') return;
+    try{
+      if(!ambCtx) ambCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(ambCtx.state === 'suspended') ambCtx.resume().catch(()=>{});
+      if(kind === 'drone'){
+        const o = ambCtx.createOscillator(), g = ambCtx.createGain();
+        o.type = 'sine'; o.frequency.value = 174; g.gain.value = 0.04;
+        o.connect(g); g.connect(ambCtx.destination); o.start();
+        ambNode = o; ambGain = g; return;
+      }
+      const len = ambCtx.sampleRate * 2;
+      const buf = ambCtx.createBuffer(1, len, ambCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for(let i=0;i<len;i++){
+        const w = Math.random()*2 - 1;
+        if(kind === 'brown'){ data[i] = (last + 0.02*w)/1.02; last = data[i]; data[i] *= 2.4; }
+        else { data[i] = w * 0.25; }
+      }
+      const src = ambCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const filt = ambCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = kind==='rain' ? 1100 : 420;
+      const g = ambCtx.createGain(); g.gain.value = kind==='rain' ? 0.16 : 0.24;
+      src.connect(filt); filt.connect(g); g.connect(ambCtx.destination); src.start();
+      ambNode = src; ambGain = g;
+    }catch{}
+  }
+
+  HANDLERS.focus = (root)=>{
+    ensureFocusCss();
+    let state = loadFocusState();
+    let stats = loadFocusStats();
+    let ambient = 'off';
+    let tickTimer = null;
+    let holdTimer = null, holdStart = 0;
+
+    const shell = el('div',{class:'fc-shell'});
+    const top = el('div',{class:'fc-top'});
+    top.append(
+      el('button',{class:'fc-btn-ico',onclick:()=>$('#btnBackHub').click()},'‹'),
+      el('div',{style:'text-align:center;flex:1;'}, `<b style="font-size:16px">Study Focus</b><div style="font-size:11px;color:#a7f3d0">Lock distractions · Block YT Shorts</div>`),
+      el('button',{class:'fc-btn-ico',title:'Share Streak',onclick:shareStreakCard},'📤')
+    );
+    const scroll = el('div',{class:'fc-scroll'});
+    shell.append(top, scroll);
+    root.appendChild(shell);
+
+    function shareStreakCard(){
+      const c = document.createElement('canvas'); c.width = 720; c.height = 420;
+      const ctx = c.getContext('2d');
+      const gr = ctx.createLinearGradient(0,0,720,420);
+      gr.addColorStop(0,'#042322'); gr.addColorStop(1,'#08142c');
+      ctx.fillStyle = gr; ctx.fillRect(0,0,720,420);
+      ctx.strokeStyle = 'rgba(52,211,153,0.45)'; ctx.lineWidth = 4; ctx.strokeRect(20,20,680,380);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 22px system-ui'; ctx.fillText('OMNIX STUDY FOCUS', 52, 78);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 54px system-ui'; ctx.fillText(`🔥 ${stats.streakDays || 1} Day Streak`, 52, 175);
+      ctx.fillStyle = '#a5f3fc'; ctx.font = 'bold 30px system-ui'; ctx.fillText(`${stats.todayMinutes} min studied today`, 52, 238);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '22px system-ui'; ctx.fillText(`Total: ${stats.totalMinutes} min · ${stats.sessionsToday} sessions today`, 52, 290);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 18px system-ui'; ctx.fillText('Zero Ads · Zero Reels · Full Focus', 52, 360);
+      const dataUrl = c.toDataURL('image/png');
+      if(window.OmniXNative && typeof window.OmniXNative.saveImageToGallery === 'function'){
+        window.OmniXNative.saveImageToGallery(dataUrl, `OmniX_Focus_Streak_${Date.now()}.png`);
+      } else {
+        const a = document.createElement('a'); a.href = dataUrl; a.download = 'OmniX_Focus_Streak.png'; a.click();
+      }
+    }
+
+    function render(){
+      scroll.innerHTML = '';
+      stats = loadFocusStats();
+      state = loadFocusState();
+
+      // Stats Strip
+      const sg = el('div',{class:'fc-stats'});
+      sg.innerHTML = `
+        <div class="fc-stat"><b>🔥 ${stats.streakDays}</b><span>Streak Days</span></div>
+        <div class="fc-stat"><b>${stats.todayMinutes}m</b><span>Today</span></div>
+        <div class="fc-stat"><b>${stats.sessionsToday}</b><span>Sessions</span></div>`;
+      scroll.appendChild(sg);
+
+      // Timer Ring Hero
+      const C = 2 * Math.PI * 94;
+      const totalSec = (state.totalMinutes || 25) * 60;
+      const remSec = state.active ? Math.max(0, Math.floor((state.endAtMs - Date.now())/1000)) : totalSec;
+      const pct = state.active ? Math.min(1, Math.max(0, (totalSec - remSec)/totalSec)) : 0;
+      const mm = String(Math.floor(remSec/60)).padStart(2,'0');
+      const ss = String(remSec%60).padStart(2,'0');
+
+      const dial = el('div',{class:'fc-dial-card'});
+      dial.innerHTML = `
+        <div class="fc-ring-box">
+          <svg width="214" height="214" viewBox="0 0 214 214">
+            <circle cx="107" cy="107" r="94" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="11"/>
+            <circle id="fcProgArc" cx="107" cy="107" r="94" fill="none" stroke="url(#fcGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/>
+            <defs><linearGradient id="fcGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+          </svg>
+          <div style="text-align:center;z-index:2">
+            <div class="fc-time-big" id="fcLiveTime">${mm}:${ss}</div>
+            <div class="fc-time-sub">${state.active ? esc(state.subject) : 'Ready to focus'}</div>
+          </div>
+        </div>`;
+
+      if(!state.active){
+        const dRow = el('div',{class:'fc-durs'});
+        [15,25,45,60,90,120].forEach(m=>{
+          dRow.appendChild(el('button',{class:'fc-chip'+(state.totalMinutes===m?' on':''),onclick:()=>{ state.totalMinutes=m; saveFocusState(state); render(); }}, m>=60 ? `${m/60}h` : `${m}m`));
+        });
+        const subjIn = el('input',{class:'fc-input',placeholder:'Subject / Goal (e.g. SSC Maths, NEET Bio)'});
+        subjIn.value = state.subject || '';
+        subjIn.oninput = ()=>{ state.subject = subjIn.value; };
+        const startBtn = el('button',{class:'fc-cta',onclick:()=>{
+          state.subject = (subjIn.value||'').trim() || 'Self Study';
+          state.active = true;
+          state.endAtMs = Date.now() + state.totalMinutes * 60000;
+          saveFocusState(state);
+          renderGrid();
+          render();
+        }}, `Start ${state.totalMinutes} min Focus Session`);
+        dial.append(dRow, subjIn, startBtn);
+      } else {
+        const q = QUOTES[Math.floor(Date.now()/10000) % QUOTES.length];
+        dial.appendChild(el('div',{style:'margin-top:14px;font-size:12.5px;color:#cbd5e1;font-style:italic;text-align:center;max-width:260px;line-height:1.4;'}, `“${esc(q)}”`));
+        const holdBtn = el('button',{style:'width:100%;margin-top:14px;border:1px solid rgba(248,113,113,.45);border-radius:99px;padding:13px;background:rgba(239,68,68,.12);color:#fca5a5;font-size:13px;font-weight:800;cursor:pointer;'},'Hold 3s to End Session');
+        const startHold = ()=>{
+          holdStart = Date.now();
+          holdTimer = setInterval(()=>{
+            const elp = Date.now() - holdStart;
+            if(elp >= 3000){
+              clearInterval(holdTimer); holdTimer = null;
+              state.active = false; state.endAtMs = 0; saveFocusState(state);
+              setAmbient('off'); ambient = 'off';
+              renderGrid(); render();
+            } else {
+              holdBtn.textContent = `Hold… ${Math.ceil((3000-elp)/1000)}s`;
+            }
+          }, 80);
+        };
+        const stopHold = ()=>{ if(holdTimer){ clearInterval(holdTimer); holdTimer = null; } holdBtn.textContent = 'Hold 3s to End Session'; };
+        holdBtn.addEventListener('pointerdown', startHold);
+        holdBtn.addEventListener('pointerup', stopHold);
+        holdBtn.addEventListener('pointerleave', stopHold);
+        dial.appendChild(holdBtn);
+      }
+      scroll.appendChild(dial);
+
+      // Ambient Offline Focus Sounds
+      const aCard = el('div',{class:'fc-card'});
+      aCard.innerHTML = '<h5><span>Ambient Focus Sound (Offline)</span></h5>';
+      const aRow = el('div',{class:'fc-lock-grid'});
+      [['off','🔇 Off'],['rain','🌧️ Rain'],['brown','🌊 Deep Noise'],['drone','🧘 Calm']].forEach(([id,lbl])=>{
+        aRow.appendChild(el('button',{class:'fc-chip'+(ambient===id?' on':''),onclick:()=>{ ambient=id; setAmbient(id); render(); }},lbl));
+      });
+      aCard.appendChild(aRow);
+      scroll.appendChild(aCard);
+
+      // YouTube Shorts & Distraction Lock
+      const lCard = el('div',{class:'fc-card'});
+      lCard.innerHTML = `<h5><span>Distraction Lock</span><span style="color:#6ee7b7">${state.lockedAppIds.length} locked</span></h5>`;
+      const ytRow = el('div',{class:'fc-sw-row'});
+      ytRow.append(
+        el('div',{style:'font-size:13px;font-weight:700;'},'Block YouTube Shorts & Home Feed<div style="font-size:11px;font-weight:500;color:rgba(226,232,240,.6)">Keeps Search & study videos working!</div>'),
+        el('button',{class:'fc-sw'+(state.hideYtShorts?' on':''),onclick:()=>{ state.hideYtShorts=!state.hideYtShorts; saveFocusState(state); render(); }})
+      );
+      lCard.appendChild(ytRow);
+      const grid = el('div',{class:'fc-lock-grid',style:'margin-top:8px;'});
+      LOCKABLE_IDS.forEach(aid=>{
+        const app = APPS.find(x=>x.id===aid);
+        if(!app) return;
+        const on = state.lockedAppIds.includes(aid);
+        grid.appendChild(el('button',{class:'fc-chip'+(on?' on':''),onclick:()=>{
+          state.lockedAppIds = on ? state.lockedAppIds.filter(x=>x!==aid) : [...state.lockedAppIds, aid];
+          saveFocusState(state); renderGrid(); render();
+        }}, `${on?'🔒 ':' '}${app.ico} ${app.name}`));
+      });
+      lCard.appendChild(grid);
+      if(window.OmniXNative && typeof window.OmniXNative.openSystemAppLock === 'function'){
+        lCard.appendChild(el('button',{class:'fc-chip',style:'width:100%;margin-top:10px;text-align:center;border-color:rgba(52,211,153,.45);color:#6ee7b7;',onclick:()=>window.OmniXNative.openSystemAppLock()},'🛡️ Also Lock Phone Apps (Real IG / WA / BGMI)'));
+      }
+      scroll.appendChild(lCard);
+    }
+
+    render();
+    tickTimer = setInterval(()=>{
+      if(!state.active) return;
+      const rem = Math.floor((state.endAtMs - Date.now())/1000);
+      if(rem <= 0){
+        const doneMins = state.totalMinutes || 25;
+        state.active = false; state.endAtMs = 0; saveFocusState(state);
+        recordCompletedSession(doneMins);
+        setAmbient('off'); ambient = 'off';
+        renderGrid(); render();
+        return;
+      }
+      const elT = document.getElementById('fcLiveTime');
+      const arc = document.getElementById('fcProgArc');
+      if(elT) elT.textContent = `${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`;
+      if(arc){
+        const C = 2*Math.PI*94, totalS = (state.totalMinutes||25)*60;
+        arc.setAttribute('stroke-dashoffset', String(C*(1 - Math.min(1, Math.max(0,(totalS-rem)/totalS)))));
+      }
+    }, 500);
+
+    setCleanup(()=>{
+      if(tickTimer) clearInterval(tickTimer);
+      if(holdTimer) clearInterval(holdTimer);
+      setAmbient('off');
     });
   };
 })();

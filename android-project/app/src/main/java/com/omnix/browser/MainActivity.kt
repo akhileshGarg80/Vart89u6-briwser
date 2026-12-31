@@ -380,12 +380,22 @@ class MainActivity : AppCompatActivity() {
         cancelEvent.recycle()
 
         val active = tabManager.activeTab ?: return@Runnable
+        val isYt = AdBlockEngine.isYouTubeHost(active.url)
+        val isHubApp = !isYt && FocusStore.isHubWebAppUrl(active.url)
         window.decorView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        // Minimize YouTube straight to Main Home Screen while keeping it alive & playing in background
+        // Keep tab alive & logged in / playing in background
         tabManager.captureActiveSnapshot()
-        active.showingHome = true
         persistOpenTabs()
-        syncUi()
+        if (isHubApp) {
+            // 30 App-Store Web Apps: 0.25s bottom hold returns straight to OmniX App Store
+            active.showingHome = true
+            syncUi()
+            openExploreHub()
+        } else {
+            // YouTube: 0.25s bottom hold minimizes straight to Main Home Screen
+            active.showingHome = true
+            syncUi()
+        }
     }
 
     // 3x3 Pattern App Lock Overlay
@@ -1268,7 +1278,7 @@ class MainActivity : AppCompatActivity() {
         if (::examStudioController.isInitialized && examStudioController.isOpen) return false
         if (::instaStoryController.isInitialized && instaStoryController.isOpen) return false
         val active = tabManager.activeTab ?: return false
-        return !active.showingHome && AdBlockEngine.isYouTubeHost(active.url)
+        return !active.showingHome && (AdBlockEngine.isYouTubeHost(active.url) || FocusStore.isHubWebAppUrl(active.url))
     }
 
     private fun isInsideYouTubeBottomHoldZone(rawY: Float): Boolean {
@@ -2230,6 +2240,17 @@ class MainActivity : AppCompatActivity() {
         webView.setLayerType(View.LAYER_TYPE_NONE, null)
         if (store.desktopMode) {
             settings.userAgentString = DESKTOP_USER_AGENT
+        } else {
+            // Strip "; wv" and "Version/X.X" so Google, Gmail, Instagram, Facebook & X serve full native-feel mobile apps
+            val rawUa = settings.userAgentString.orEmpty()
+            val cleanUa = rawUa
+                .replace("; wv", "")
+                .replace(Regex("Version/\\d+\\.\\d+\\s*"), "")
+                .replace(Regex("\\s{2,}"), " ")
+                .trim()
+            if (cleanUa.isNotEmpty() && cleanUa != rawUa) {
+                settings.userAgentString = cleanUa
+            }
         }
 
         if (!appliedIsolatedProfile) {
@@ -2295,6 +2316,11 @@ class MainActivity : AppCompatActivity() {
                         captureYouTubeSearchFromUrl(url)
                         persistOpenTabs()
                     }
+                    if (AdBlockEngine.isYouTubeHost(url)) {
+                        applyYouTubeFocusMode(view)
+                    } else {
+                        checkAndShowFocusShieldIfBlocked(url)
+                    }
                 }
             }
 
@@ -2312,6 +2338,11 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (store.adBlockEnabled && !hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                     view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
+                }
+                if (AdBlockEngine.isYouTubeHost(url)) {
+                    applyYouTubeFocusMode(view)
+                } else {
+                    checkAndShowFocusShieldIfBlocked(url)
                 }
                 if (store.backgroundPlayEnabled) {
                     view?.evaluateJavascript(AdBlockEngine.backgroundKeepAliveJs, null)
@@ -2365,6 +2396,9 @@ class MainActivity : AppCompatActivity() {
                     if (!hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                         view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                     }
+                }
+                if (AdBlockEngine.isYouTubeHost(url)) {
+                    applyYouTubeFocusMode(view)
                 }
                 if (store.backgroundPlayEnabled) {
                     view?.evaluateJavascript(AdBlockEngine.backgroundKeepAliveJs, null)
@@ -3028,9 +3062,10 @@ class MainActivity : AppCompatActivity() {
         val storyOpen = ::instaStoryController.isInitialized && instaStoryController.isOpen
         val isP2pAppActive = showWeb && BrowserStore.isP2pChatUrl(active?.url)
         val isYouTubeAppActive = showWeb && AdBlockEngine.isYouTubeHost(active?.url)
+        val isHubWebAppActive = showWeb && FocusStore.isHubWebAppUrl(active?.url)
         val overlayCovering = isRecentsOpen || isSettingsOpen || isAppsHubOpen || isExploreOpen || musicOpen || saverOpen || examOpen || storyOpen
         homeScreen.visibility = if (showWeb || overlayCovering) View.GONE else View.VISIBLE
-        bottomDockOuter.visibility = if (overlayCovering || isP2pAppActive || isYouTubeAppActive) View.GONE else View.VISIBLE
+        bottomDockOuter.visibility = if (overlayCovering || isP2pAppActive || isYouTubeAppActive || isHubWebAppActive) View.GONE else View.VISIBLE
         webViewContainer.visibility = if (showWeb && !overlayCovering) View.VISIBLE else if (showWeb) View.INVISIBLE else View.GONE
         val isCosmicSimpleHome = !isLightUi() &&
             (store.homeTemplate == BrowserStore.TEMPLATE_SIMPLE || store.homeTemplate == BrowserStore.TEMPLATE_CLEAN_GRID) &&
@@ -5771,13 +5806,62 @@ class MainActivity : AppCompatActivity() {
                     val target = uri?.trim().orEmpty()
                     if (target.isEmpty()) return
                     runOnUiThread {
-                        closeExploreHub()
-                        when {
-                            BrowserStore.isBuiltInAppUrl(target) || BrowserStore.isP2pChatUrl(target) ->
-                                openBuiltInApp(target)
-                            target.startsWith("http://") || target.startsWith("https://") ->
-                                navigateActiveTab(target)
+                        if (target.startsWith("http://") || target.startsWith("https://")) {
+                            val blocked = FocusStore.getBlockedAppInfo(this@MainActivity, target)
+                            if (blocked != null) {
+                                FocusShieldUi.show(
+                                    activity = this@MainActivity,
+                                    blockedAppName = blocked.second,
+                                    onBackToStudy = { openExploreHub("focus") },
+                                    onEmergencyExit = {
+                                        closeExploreHub()
+                                        openOrResumeHubWebApp(target)
+                                    }
+                                )
+                                return@runOnUiThread
+                            }
+                            closeExploreHub()
+                            openOrResumeHubWebApp(target)
+                            return@runOnUiThread
                         }
+                        closeExploreHub()
+                        if (BrowserStore.isBuiltInAppUrl(target) || BrowserStore.isP2pChatUrl(target)) {
+                            openBuiltInApp(target)
+                        }
+                    }
+                }
+
+                @JavascriptInterface
+                fun getFocusStateJson(): String = FocusStore.getStateJson(this@MainActivity)
+
+                @JavascriptInterface
+                fun setFocusStateJson(json: String?): Boolean {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return false
+                    val ok = FocusStore.setStateJson(this@MainActivity, raw)
+                    runOnUiThread {
+                        val active = tabManager.activeTab
+                        if (active != null && AdBlockEngine.isYouTubeHost(active.url)) {
+                            applyYouTubeFocusMode(active.webView)
+                        }
+                    }
+                    return ok
+                }
+
+                @JavascriptInterface
+                fun getFocusStatsJson(): String = FocusStore.getStatsJson(this@MainActivity)
+
+                @JavascriptInterface
+                fun saveFocusStatsJson(json: String?): Boolean {
+                    val raw = json?.trim().orEmpty()
+                    if (raw.isEmpty()) return false
+                    return FocusStore.setStatsJson(this@MainActivity, raw)
+                }
+
+                @JavascriptInterface
+                fun openSystemAppLock() {
+                    runOnUiThread {
+                        try { openExternalAppLockManager() } catch (_: Exception) {}
                     }
                 }
 
@@ -6504,6 +6588,65 @@ class MainActivity : AppCompatActivity() {
         try { alarmPreviewPlayer?.stop() } catch (_: Exception) {}
         try { alarmPreviewPlayer?.release() } catch (_: Exception) {}
         alarmPreviewPlayer = null
+    }
+
+    private fun applyYouTubeFocusMode(view: WebView?) {
+        if (view == null) return
+        val js = if (FocusStore.isYtShortsHiddenNow(this)) {
+            FocusStore.YT_FOCUS_CSS_JS
+        } else {
+            FocusStore.YT_FOCUS_REMOVE_JS
+        }
+        try { view.evaluateJavascript(js, null) } catch (_: Exception) {}
+    }
+
+    private fun checkAndShowFocusShieldIfBlocked(url: String?) {
+        val blocked = FocusStore.getBlockedAppInfo(this, url) ?: return
+        runOnUiThread {
+            if (isExploreOpen) return@runOnUiThread
+            FocusShieldUi.show(
+                activity = this,
+                blockedAppName = blocked.second,
+                onBackToStudy = {
+                    val active = tabManager.activeTab
+                    if (active != null) active.showingHome = true
+                    syncUi()
+                    openExploreHub("focus")
+                },
+                onEmergencyExit = {
+                    // Focus session cleared inside FocusShieldUi
+                    syncUi()
+                }
+            )
+        }
+    }
+
+    private fun openOrResumeHubWebApp(rawUrl: String) {
+        val target = resolveInputToUrl(rawUrl)
+        val existingIdx = tabManager.tabs.indexOfLast {
+            !it.isIncognito && FocusStore.isSameHubApp(it.url.ifBlank { it.pendingUrl }, target)
+        }
+        if (existingIdx >= 0) {
+            tabManager.switchTo(existingIdx)
+            tabManager.tabs[existingIdx].showingHome = false
+            persistOpenTabs()
+            urlInput.clearFocus()
+            syncUi()
+            return
+        }
+        // Dedicated persistent tab per web app so cookies/logins & scroll position survive forever
+        val appId = FocusStore.findHubAppId(target)
+        val title = appId?.let { FocusStore.WEB_APP_LABELS[it] } ?: FaviconLoader.hostOf(target)
+        val newTab = tabManager.createTab(
+            initialUrl = target,
+            isIncognito = false,
+            switchToTab = true
+        )
+        newTab.title = title
+        newTab.showingHome = false
+        persistOpenTabs()
+        urlInput.clearFocus()
+        syncUi()
     }
 
     private fun closeExploreHub() {
