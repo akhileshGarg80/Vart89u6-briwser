@@ -145,7 +145,7 @@ class InstaStoryController(
         var scale: Float = 1f,
         var rotationDeg: Float = 0f,
         var flipX: Boolean = false,
-        var shape: LayerShape = LayerShape.ROUNDED,
+        var shape: LayerShape = LayerShape.NORMAL,
         var view: FrameLayout? = null,
         var mediaContent: View? = null,
         var textureView: TextureView? = null,
@@ -250,9 +250,11 @@ class InstaStoryController(
     private lateinit var btnMusic: TextView
     private lateinit var btnBg: TextView
     private lateinit var btnLayouts: TextView
+    private lateinit var btnAuto: TextView
     private lateinit var btnPreview: TextView
     private lateinit var btnNext: TextView
     private lateinit var btnDownload: TextView
+    private var autoStudioBackHandler: (() -> Boolean)? = null
     private lateinit var stageContainer: FrameLayout
     private lateinit var stageFrame: FrameLayout
     private lateinit var emptyHintView: LinearLayout
@@ -370,6 +372,10 @@ class InstaStoryController(
 
     fun handleBack(): Boolean {
         if (!isOpen) return false
+        val autoBack = autoStudioBackHandler
+        if (autoBack != null && autoBack()) {
+            return true
+        }
         if (isPreviewMode) {
             togglePreviewMode(false)
             return true
@@ -700,12 +706,38 @@ class InstaStoryController(
             drawerMode = if (drawerMode == "layouts") "media" else "layouts"
             renderDrawer()
         }
+        btnAuto = TextView(activity).apply {
+            text = "✦ Auto"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#F97316"), Color.parseColor("#EC4899"))
+            ).apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(999).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginStart = dp(3)
+                marginEnd = dp(3)
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openAutoDesignStudio() }
+        }
         btnPreview = makeTopPill("▶") { togglePreviewMode(!isPreviewMode) }
         midTools.addView(btnUndo)
         midTools.addView(btnText)
         midTools.addView(btnMusic)
         midTools.addView(btnBg)
         midTools.addView(btnLayouts)
+        midTools.addView(btnAuto)
         midTools.addView(btnPreview)
 
         btnDownload = TextView(activity).apply {
@@ -747,8 +779,21 @@ class InstaStoryController(
             setOnClickListener { confirmResetForNextStory() }
         }
 
+        val midToolsScroll = HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
+        }
+        midTools.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        )
+        midToolsScroll.addView(midTools)
+
         topBar.addView(btnBack)
-        topBar.addView(midTools)
+        topBar.addView(midToolsScroll)
         topBar.addView(btnNext)
         topBar.addView(btnDownload)
         rootLayout.addView(topBar)
@@ -1265,7 +1310,7 @@ class InstaStoryController(
                 wrapper.setPadding(pad, pad, pad, bot)
                 wrapper.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(7).toFloat()
+                    cornerRadius = 0f
                     setColor(Color.WHITE)
                 }
                 wrapper.elevation = dp(6).toFloat()
@@ -1288,16 +1333,21 @@ class InstaStoryController(
                 }
             }
             else -> {
-                val rad = if (layer.shape == LayerShape.ROUNDED) min(w, h) * 0.11f else dpF(4f)
+                val rad = if (layer.shape == LayerShape.ROUNDED) min(w, h) * 0.11f else 0f
                 wrapper.layoutParams = FrameLayout.LayoutParams(w, h)
                 wrapper.setPadding(0, 0, 0, 0)
                 wrapper.background = null
                 wrapper.elevation = dp(5).toFloat()
-                wrapper.clipToOutline = true
-                wrapper.outlineProvider = object : ViewOutlineProvider() {
-                    override fun getOutline(view: View, outline: Outline) {
-                        outline.setRoundRect(0, 0, view.width, view.height, rad)
+                if (rad > 0f) {
+                    wrapper.clipToOutline = true
+                    wrapper.outlineProvider = object : ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: Outline) {
+                            outline.setRoundRect(0, 0, view.width, view.height, rad)
+                        }
                     }
+                } else {
+                    wrapper.clipToOutline = true
+                    wrapper.outlineProvider = ViewOutlineProvider.BOUNDS
                 }
             }
         }
@@ -1566,8 +1616,8 @@ class InstaStoryController(
             cx = cx,
             cy = cy,
             widthFrac = if (asset.aspect > 1.25f) 0.72f else 0.56f,
-            rotationDeg = ((Math.random() - 0.5) * 6.0).toFloat(),
-            shape = LayerShape.ROUNDED
+            rotationDeg = 0f,
+            shape = LayerShape.NORMAL
         )
         layers.add(layer)
         if (asset.isVideo && activeAudioVideoId == null) {
@@ -2036,12 +2086,12 @@ class InstaStoryController(
         fun pick(i: Int) = pool[i % pool.size]
 
         val arranged = when (mode) {
-            "split" -> listOf(mk(pick(0), 0.5f, 0.27f, 0.88f, 0f, LayerShape.ROUNDED), mk(pick(1), 0.5f, 0.72f, 0.88f, 0f, LayerShape.ROUNDED))
-            "triple" -> listOf(mk(pick(0), 0.5f, 0.28f, 0.88f, -1.5f, LayerShape.ROUNDED), mk(pick(1), 0.28f, 0.68f, 0.44f, -3f, LayerShape.POLAROID), mk(pick(2), 0.72f, 0.70f, 0.44f, 3.5f, LayerShape.POLAROID))
-            "quad" -> listOf(0.27f to 0.30f, 0.73f to 0.30f, 0.27f to 0.68f, 0.73f to 0.68f).mapIndexed { i, (cx, cy) -> mk(pick(i), cx, cy, 0.44f, if (i % 2 == 0) -2f else 2f, LayerShape.ROUNDED) }
-            "polaroid" -> (0 until min(3, pool.size)).map { i -> mk(pick(i), 0.5f + (i - 1) * 0.08f, 0.32f + i * 0.16f, 0.72f, if (i % 2 == 0) -5f else 5f, LayerShape.POLAROID) }
+            "split" -> listOf(mk(pick(0), 0.5f, 0.27f, 0.88f, 0f, LayerShape.NORMAL), mk(pick(1), 0.5f, 0.72f, 0.88f, 0f, LayerShape.NORMAL))
+            "triple" -> listOf(mk(pick(0), 0.5f, 0.28f, 0.88f, 0f, LayerShape.NORMAL), mk(pick(1), 0.28f, 0.68f, 0.44f, 0f, LayerShape.POLAROID), mk(pick(2), 0.72f, 0.70f, 0.44f, 0f, LayerShape.POLAROID))
+            "quad" -> listOf(0.27f to 0.30f, 0.73f to 0.30f, 0.27f to 0.68f, 0.73f to 0.68f).mapIndexed { i, (cx, cy) -> mk(pick(i), cx, cy, 0.44f, 0f, LayerShape.NORMAL) }
+            "polaroid" -> (0 until min(3, pool.size)).map { i -> mk(pick(i), 0.5f + (i - 1) * 0.08f, 0.32f + i * 0.16f, 0.72f, if (i % 2 == 0) -4f else 4f, LayerShape.POLAROID) }
             else -> (0 until min(max(4, pool.size), 12)).map { i ->
-                mk(pick(i), 0.26f + ((i * 37) % 48) / 100f, 0.22f + ((i * 29) % 56) / 100f, 0.52f, ((i * 19) % 28 - 14).toFloat(), when (i % 3) { 0 -> LayerShape.POLAROID; 1 -> LayerShape.ROUNDED; else -> LayerShape.CIRCLE })
+                mk(pick(i), 0.26f + ((i * 37) % 48) / 100f, 0.22f + ((i * 29) % 56) / 100f, 0.52f, ((i * 19) % 24 - 12).toFloat(), if (i % 2 == 0) LayerShape.POLAROID else LayerShape.NORMAL)
             }
         }
         arranged.forEach { layers.add(it); attachLayerView(it) }
@@ -2052,6 +2102,115 @@ class InstaStoryController(
         updateEmptyState()
         updateSelectionUi()
         updateLayerToolbar()
+    }
+
+    private fun openAutoDesignStudio() {
+        // Combine all picked photos + videos + any media layers already on canvas (no duplicates!)
+        val seen = mutableSetOf<String>()
+        val allMedia = mutableListOf<InstaStoryAutoStudio.AutoAsset>()
+        pickedAssets.forEach { a ->
+            if (seen.add(a.uri.toString())) {
+                allMedia.add(InstaStoryAutoStudio.AutoAsset(a.id, a.uri, a.aspect, a.isVideo, a.durationMs))
+            }
+        }
+        layers.forEach { l ->
+            val u = l.uri
+            if ((l.kind == LayerKind.PHOTO || l.kind == LayerKind.VIDEO) && u != null && seen.add(u.toString())) {
+                allMedia.add(
+                    InstaStoryAutoStudio.AutoAsset(
+                        id = l.id,
+                        uri = u,
+                        aspect = l.aspect,
+                        isVideo = l.kind == LayerKind.VIDEO,
+                        durationMs = l.durationMs
+                    )
+                )
+            }
+        }
+        if (allMedia.isEmpty()) {
+            Toast.makeText(activity, "Pehle neeche '+' se photo ya video add karo!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val videoUris = allMedia.filter { it.isVideo }.map { it.uri.toString() }.toSet()
+
+        fun applySpecToCanvas(spec: InstaStoryAutoStudio.DesignSpec, chosenAssets: List<InstaStoryAutoStudio.AutoAsset>) {
+            pushUndo()
+            val keepOverlays = layers.filter { it.kind == LayerKind.TEXT || it.kind == LayerKind.MUSIC_STICKER }
+            releaseAllVideoPlayers()
+            layers.clear()
+            stageFrame.removeAllViews()
+            reAddChromeLayers()
+
+            // Match studio canvas background theme to the chosen design palette
+            stageFrame.background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(spec.bgStart, spec.bgEnd)
+            )
+
+            for (slot in spec.slots) {
+                val asset = chosenAssets[slot.assetIdx % chosenAssets.size]
+                val trimLen = if (asset.isVideo) {
+                    if (asset.durationMs > 0L) min(30_000L, asset.durationMs) else 30_000L
+                } else 0L
+                val layer = StoryLayer(
+                    kind = if (asset.isVideo) LayerKind.VIDEO else LayerKind.PHOTO,
+                    uri = asset.uri,
+                    aspect = asset.aspect,
+                    durationMs = asset.durationMs,
+                    trimStartMs = 0L,
+                    trimLengthMs = trimLen,
+                    cx = slot.cx,
+                    cy = slot.cy,
+                    widthFrac = slot.wFrac.coerceIn(0.22f, 0.96f),
+                    rotationDeg = slot.rotDeg,
+                    shape = if (slot.bottomPadFrac > 0.02f) LayerShape.POLAROID else LayerShape.NORMAL
+                )
+                layers.add(layer)
+                attachLayerView(layer)
+            }
+            keepOverlays.forEach { layers.add(it); attachLayerView(it) }
+            activeAudioVideoId = layers.firstOrNull { it.kind == LayerKind.VIDEO }?.id
+            selectedLayerId = null
+            updateEmptyState()
+            updateSelectionUi()
+            updateLayerToolbar()
+        }
+
+        autoStudioBackHandler = InstaStoryAutoStudio.show(
+            activity = activity,
+            hostRoot = overlayRoot,
+            assets = allMedia,
+            decodeBitmap = { uri, maxDim ->
+                if (videoUris.contains(uri.toString())) {
+                    val ret = MediaMetadataRetriever()
+                    try {
+                        ret.setDataSource(activity, uri)
+                        val frame = ret.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                        if (frame != null) {
+                            val sc = min(1f, maxDim.toFloat() / max(frame.width, frame.height).coerceAtLeast(1))
+                            if (sc < 0.99f) Bitmap.createScaledBitmap(frame, max(2, (frame.width * sc).toInt()), max(2, (frame.height * sc).toInt()), true) else frame
+                        } else null
+                    } catch (_: Exception) {
+                        null
+                    } finally {
+                        try { ret.release() } catch (_: Exception) {}
+                    }
+                } else {
+                    decodeSampledBitmap(uri, maxDim)
+                }
+            },
+            saveToGallery = { bmp -> saveBitmapToGallery(bmp) },
+            onApplyToEditor = { spec, chosenAssets ->
+                applySpecToCanvas(spec, chosenAssets)
+                Toast.makeText(activity, "Applied '${spec.name}' · Customize or Export!", Toast.LENGTH_SHORT).show()
+            },
+            onDownloadVideo = { spec, chosenAssets ->
+                applySpecToCanvas(spec, chosenAssets)
+                mainHandler.postDelayed({ handleSmartExport() }, 250L)
+            },
+            onClose = { autoStudioBackHandler = null }
+        )
     }
 
     private fun promptTextDialog(existing: StoryLayer?) {
@@ -2952,9 +3111,9 @@ class InstaStoryController(
                 LayerShape.POLAROID -> {
                     val pad = lw * 0.055f
                     val bot = lw * 0.19f
-                    canvas.drawRoundRect(RectF(rect.left - pad, rect.top - pad, rect.right + pad, rect.bottom + bot), 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+                    canvas.drawRect(RectF(rect.left - pad, rect.top - pad, rect.right + pad, rect.bottom + bot), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
                     canvas.save()
-                    canvas.clipPath(Path().apply { addRoundRect(rect, 8f, 8f, Path.Direction.CW) })
+                    canvas.clipRect(rect)
                     canvas.drawBitmap(bmp, null, rect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
                     canvas.restore()
                 }
@@ -2970,9 +3129,13 @@ class InstaStoryController(
                     canvas.restore()
                 }
                 else -> {
-                    val rad = if (s.shape == LayerShape.ROUNDED) min(lw, lh) * 0.11f else 8f
+                    val rad = if (s.shape == LayerShape.ROUNDED) min(lw, lh) * 0.11f else 0f
                     canvas.save()
-                    canvas.clipPath(Path().apply { addRoundRect(rect, rad, rad, Path.Direction.CW) })
+                    if (rad > 0f) {
+                        canvas.clipPath(Path().apply { addRoundRect(rect, rad, rad, Path.Direction.CW) })
+                    } else {
+                        canvas.clipRect(rect)
+                    }
                     canvas.drawBitmap(bmp, null, rect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
                     canvas.restore()
                 }

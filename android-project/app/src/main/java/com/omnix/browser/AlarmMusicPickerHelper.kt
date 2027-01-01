@@ -1,9 +1,9 @@
 package com.omnix.browser
 
 import android.app.Activity
+import android.app.ProgressDialog
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
 import android.widget.Toast
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -12,9 +12,8 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Reuses the EXACT InstaStoryMusicUi picker & trimmer so users can pick any
- * YT Music song, local song, or preview and trim the exact part for an Alarm.
- * Audio is stored permanently in filesDir/omnix_alarms/ so alarms ring 100% offline.
+ * Reuses InstaStoryMusicUi's picker & part-trimmer for Alarms, saving chosen
+ * YT Music / iTunes / local tracks 100% offline inside filesDir/omnix_alarms/.
  */
 object AlarmMusicPickerHelper {
 
@@ -24,111 +23,84 @@ object AlarmMusicPickerHelper {
         onPauseBackgroundAudio: () -> Unit = {},
         onPicked: (JSONObject) -> Unit
     ) {
-        onPauseBackgroundAudio()
         InstaStoryMusicUi.openPickerSheet(
             activity = activity,
             initialTab = initialTab,
             onPauseBackgroundAudio = onPauseBackgroundAudio,
-            onSelectSong = { song -> handleSongSelected(activity, song, onPicked) },
+            onSelectSong = { song ->
+                prepareOfflineAndTrim(activity, song, onPicked)
+            },
             onBrowseFileFallback = {
-                Toast.makeText(activity, "Choose any song from YT Music or Local tab", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Choose any song from YT Music or Local tab!", Toast.LENGTH_SHORT).show()
             }
         )
     }
 
-    private fun handleSongSelected(
+    private fun prepareOfflineAndTrim(
         activity: Activity,
         song: InstaStoryMusicUi.StorySongItem,
         onPicked: (JSONObject) -> Unit
     ) {
-        val outDir = AlarmReminderStore.alarmAudioDir(activity)
-        when (song.source) {
-            "local" -> {
-                val uri = song.localUri ?: return
-                Toast.makeText(activity, "Preparing \"${song.title}\"…", Toast.LENGTH_SHORT).show()
-                Thread {
-                    val copied = copyUriToPermanentFile(activity, uri, outDir)
-                    activity.runOnUiThread {
-                        if (copied == null) {
-                            Toast.makeText(activity, "Could not load local audio", Toast.LENGTH_SHORT).show()
-                            return@runOnUiThread
-                        }
-                        openTrimmerForSavedFile(activity, copied, song.title, song.artist, song.thumbUrl, onPicked)
-                    }
-                }.start()
-            }
-            "itunes" -> {
-                if (song.streamUrl.isBlank()) return
-                Toast.makeText(activity, "Saving \"${song.title}\" offline…", Toast.LENGTH_SHORT).show()
-                Thread {
-                    val temp = InstaStoryMusicUi.downloadDirectAudioToCache(activity.cacheDir, song.streamUrl, "alarm_prev")
-                    val saved = if (temp != null && temp.exists()) {
-                        val dest = File(outDir, "alarm_${System.currentTimeMillis()}.m4a")
-                        try {
-                            temp.copyTo(dest, overwrite = true)
-                            temp.delete()
-                            dest
-                        } catch (_: Exception) { null }
-                    } else null
-                    activity.runOnUiThread {
-                        if (saved == null) {
-                            Toast.makeText(activity, "Could not download preview", Toast.LENGTH_SHORT).show()
-                            return@runOnUiThread
-                        }
-                        openTrimmerForSavedFile(activity, saved, song.title, song.artist, song.thumbUrl, onPicked)
-                    }
-                }.start()
-            }
-            "yt" -> {
-                downloadYtMusicForAlarm(activity, song, outDir, onPicked)
-            }
+        val dir = File(activity.filesDir, "omnix_alarms").apply { if (!exists()) mkdirs() }
+        @Suppress("DEPRECATION")
+        val prog = ProgressDialog(activity).apply {
+            setMessage("Saving alarm sound offline…")
+            setCancelable(false)
+            try { show() } catch (_: Exception) {}
         }
-    }
 
-    private fun downloadYtMusicForAlarm(
-        activity: Activity,
-        song: InstaStoryMusicUi.StorySongItem,
-        outDir: File,
-        onPicked: (JSONObject) -> Unit
-    ) {
-        Toast.makeText(activity, "Downloading \"${song.title}\" for offline alarm…", Toast.LENGTH_SHORT).show()
         Thread {
-            var downloaded: File? = null
+            var savedFile: File? = null
             try {
-                if (!TurboSaverEngine.ensureYtDlpReady(activity.applicationContext)) {
-                    throw IllegalStateException("YT Music engine not ready yet")
-                }
-                val stamp = "alarm_${System.currentTimeMillis()}"
-                val outTemplate = File(outDir, "$stamp.%(ext)s").absolutePath
-                val watchUrl = "https://www.youtube.com/watch?v=${song.ytVideoId}"
-                val request = YoutubeDLRequest(watchUrl).apply {
-                    addOption("--no-playlist")
-                    addOption("-f", "bestaudio[ext=m4a]/bestaudio/b")
-                    addOption("-x")
-                    addOption("--audio-format", "m4a")
-                    addOption("--audio-quality", "0")
-                    addOption("-o", outTemplate)
-                }
-                YoutubeDL.getInstance().execute(request, "alarm_music_$stamp") { _, _, _ -> }
-                downloaded = outDir.listFiles()
-                    ?.firstOrNull { it.isFile && it.name.startsWith(stamp) && it.length() > 1024L }
-                    ?: throw IllegalStateException("Audio download failed")
-                val finalFile = downloaded
-                activity.runOnUiThread {
-                    openTrimmerForSavedFile(activity, finalFile, song.title, song.artist, song.thumbUrl, onPicked)
-                }
-            } catch (e: Exception) {
-                try { downloaded?.delete() } catch (_: Exception) {}
-                val errMsg = e.message.orEmpty()
-                activity.runOnUiThread {
-                    if (InstaStoryMusicUi.isYtUpdateRequiredError(errMsg)) {
-                        InstaStoryMusicUi.showYtUpdateDialog(activity) {
-                            downloadYtMusicForAlarm(activity, song, outDir, onPicked)
+                val safeId = song.id.replace(Regex("[^a-zA-Z0-9_-]"), "").take(24).ifBlank { System.currentTimeMillis().toString() }
+                savedFile = when {
+                    song.source == "local" && song.localUri != null -> {
+                        val dest = File(dir, "local_${safeId}.m4a")
+                        activity.contentResolver.openInputStream(song.localUri)?.use { inp ->
+                            FileOutputStream(dest).use { out -> inp.copyTo(out) }
                         }
-                    } else {
-                        Toast.makeText(activity, "Download failed: ${errMsg.ifBlank { "Try again" }}", Toast.LENGTH_LONG).show()
+                        dest.takeIf { it.exists() && it.length() > 1024L }
                     }
+                    song.streamUrl.isNotBlank() -> {
+                        val dl = InstaStoryMusicUi.downloadDirectAudioToCache(dir, song.streamUrl, "alm_${safeId}")
+                        dl?.takeIf { it.exists() && it.length() > 1024L }
+                    }
+                    song.ytVideoId.isNotBlank() -> {
+                        val dest = File(dir, "yt_${safeId}.m4a")
+                        if (dest.exists() && dest.length() > 4096L) {
+                            dest
+                        } else {
+                            val req = YoutubeDLRequest("https://www.youtube.com/watch?v=${song.ytVideoId}")
+                            req.addOption("-f", "bestaudio[ext=m4a]/bestaudio")
+                            req.addOption("-o", dest.absolutePath)
+                            req.addOption("--no-playlist")
+                            YoutubeDL.getInstance().execute(req)
+                            dest.takeIf { it.exists() && it.length() > 1024L }
+                        }
+                    }
+                    else -> null
                 }
+            } catch (_: Exception) {
+                savedFile = null
+            }
+
+            activity.runOnUiThread {
+                try { prog.dismiss() } catch (_: Exception) {}
+                val file = savedFile
+                if (file == null) {
+                    Toast.makeText(activity, "Could not save song offline. Try another track.", Toast.LENGTH_SHORT).show()
+                    return@runOnUiThread
+                }
+                openTrimmerForExistingFile(
+                    activity = activity,
+                    filePath = file.absolutePath,
+                    title = song.title,
+                    artist = song.artist,
+                    thumbUrl = song.thumbUrl,
+                    initialStartMs = 0,
+                    initialLengthMs = 30_000,
+                    onPicked = onPicked
+                )
             }
         }.start()
     }
@@ -144,86 +116,64 @@ object AlarmMusicPickerHelper {
         onPicked: (JSONObject) -> Unit
     ) {
         val file = File(filePath)
-        if (!file.exists()) {
-            Toast.makeText(activity, "Saved song not found — pick again", Toast.LENGTH_SHORT).show()
+        if (!file.exists() || file.length() <= 1024L) {
+            Toast.makeText(activity, "Offline song file not found.", Toast.LENGTH_SHORT).show()
             return
         }
-        openTrimmerForSavedFile(activity, file, title, artist, thumbUrl, onPicked, initialStartMs, initialLengthMs)
-    }
 
-    private fun openTrimmerForSavedFile(
-        activity: Activity,
-        file: File,
-        title: String,
-        artist: String,
-        thumbUrl: String,
-        onPicked: (JSONObject) -> Unit,
-        initialStartMs: Int = 0,
-        initialLengthMs: Int = 30_000
-    ) {
-        val mp = MediaPlayer()
+        var mp: MediaPlayer? = null
+        var durMs = 30_000
         try {
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-            )
-            mp.setDataSource(file.absolutePath)
-            mp.prepare()
-            val durationMs = mp.duration.coerceAtLeast(15_000)
-            mp.isLooping = false
-            try { mp.seekTo(initialStartMs.coerceIn(0, (durationMs - 1000).coerceAtLeast(0))) } catch (_: Exception) {}
-            mp.start()
-
-            InstaStoryMusicUi.openTrimmerSheet(
-                activity = activity,
-                songTitle = title.ifBlank { "Alarm Music" },
-                thumbUrl = thumbUrl,
-                musicPlayer = mp,
-                totalDurationMs = durationMs,
-                initialStartMs = initialStartMs,
-                initialLengthMs = initialLengthMs,
-                onApply = { startMs, lengthMs ->
-                    try { mp.stop() } catch (_: Exception) {}
-                    try { mp.release() } catch (_: Exception) {}
-                    val res = JSONObject().apply {
-                        put("title", title.take(60))
-                        put("artist", artist.take(40))
-                        put("thumbUrl", thumbUrl)
-                        put("filePath", file.absolutePath)
-                        put("startMs", startMs)
-                        put("lengthMs", lengthMs)
-                        put("durationMs", durationMs)
-                    }
-                    onPicked(res)
-                },
-                onDelete = {
-                    try { mp.stop() } catch (_: Exception) {}
-                    try { mp.release() } catch (_: Exception) {}
-                    // Signal removal without crashing
-                    onPicked(JSONObject().apply { put("removed", true) })
-                },
-                onDismiss = {
-                    try { mp.stop() } catch (_: Exception) {}
-                    try { mp.release() } catch (_: Exception) {}
-                }
-            )
-        } catch (e: Exception) {
-            try { mp.release() } catch (_: Exception) {}
-            Toast.makeText(activity, "Could not open trimmer: ${e.message}", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun copyUriToPermanentFile(activity: Activity, uri: Uri, outDir: File): File? {
-        return try {
-            val dest = File(outDir, "alarm_local_${System.currentTimeMillis()}.m4a")
-            activity.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(dest).use { output -> input.copyTo(output) }
-            } ?: return null
-            if (dest.length() > 1024L) dest else null
+            mp = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                setDataSource(file.absolutePath)
+                prepare()
+                durMs = duration.coerceAtLeast(15_000)
+            }
         } catch (_: Exception) {
-            null
+            try { mp?.release() } catch (_: Exception) {}
+            mp = null
         }
+
+        fun releasePlayer() {
+            try { mp?.stop() } catch (_: Exception) {}
+            try { mp?.release() } catch (_: Exception) {}
+            mp = null
+        }
+
+        InstaStoryMusicUi.openTrimmerSheet(
+            activity = activity,
+            songTitle = title.ifBlank { "Alarm Song" },
+            thumbUrl = thumbUrl,
+            musicPlayer = mp,
+            totalDurationMs = durMs,
+            initialStartMs = initialStartMs,
+            initialLengthMs = initialLengthMs,
+            onApply = { startMs, lengthMs ->
+                releasePlayer()
+                val res = JSONObject().apply {
+                    put("filePath", file.absolutePath)
+                    put("title", title)
+                    put("artist", artist)
+                    put("thumbUrl", thumbUrl)
+                    put("startMs", startMs)
+                    put("lengthMs", lengthMs)
+                    put("durationMs", durMs)
+                }
+                onPicked(res)
+            },
+            onDelete = {
+                releasePlayer()
+                onPicked(JSONObject().apply { put("deleted", true) })
+            },
+            onDismiss = {
+                releasePlayer()
+            }
+        )
     }
 }

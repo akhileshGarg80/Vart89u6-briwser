@@ -734,8 +734,8 @@ object InstaStoryGpuExporter {
                         val radPx = when (l.shape) {
                             InstaStoryController.LayerShape.CIRCLE -> min(lw, lh) / 2f
                             InstaStoryController.LayerShape.ROUNDED -> min(lw, lh) * 0.11f
-                            InstaStoryController.LayerShape.POLAROID -> 8f
-                            else -> 8f
+                            InstaStoryController.LayerShape.POLAROID -> 0f
+                            else -> 0f
                         }
 
                         if (isPolaroid) {
@@ -747,7 +747,7 @@ object InstaStoryGpuExporter {
                             val rad = l.rotationDeg * Math.PI / 180.0
                             val offX = (-shiftY * Math.sin(rad)).toFloat()
                             val offY = (shiftY * Math.cos(rad)).toFloat()
-                            drawSolidCard(cxPx + offX, cyPx + offY, cardW, cardH, l.rotationDeg, l.flipX, 16f, whiteVec)
+                            drawSolidCard(cxPx + offX, cyPx + offY, cardW, cardH, l.rotationDeg, l.flipX, 0f, whiteVec)
                         } else if (isCircle) {
                             drawSolidCard(cxPx, cyPx, lw + 16f, lh + 16f, l.rotationDeg, l.flipX, (lw + 16f) / 2f, whiteVec)
                         }

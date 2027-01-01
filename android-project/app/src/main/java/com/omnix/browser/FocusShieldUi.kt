@@ -25,8 +25,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /**
- * Ultra-attractive full-screen Focus Shield shown whenever the user tries to
- * open a distracting app (Instagram, Facebook, X, etc.) during Study Focus Mode.
+ * Full-screen motivational Focus Shield shown when a locked web app
+ * is opened inside the browser during Study Focus Mode.
  */
 object FocusShieldUi {
     private var activeDialog: Dialog? = null
@@ -84,7 +84,6 @@ object FocusShieldUi {
             )
         }
 
-        // Pulsing ambient halo
         val halo = View(activity).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -139,7 +138,7 @@ object FocusShieldUi {
             )
         }
 
-        val badge = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "STUDY FOCUS LOCKED"
             textSize = 11.5f
             letterSpacing = 0.14f
@@ -151,26 +150,23 @@ object FocusShieldUi {
                 setColor(Color.parseColor("#1D10B981"))
                 setStroke(dp(activity, 1), Color.parseColor("#6634D399"))
             }
-        }
-        col.addView(badge)
+        })
 
-        val blockedTv = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "$blockedAppName is paused"
             textSize = 24f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(0, dp(activity, 22), 0, dp(activity, 6))
-        }
-        col.addView(blockedTv)
+        })
 
-        val subjTv = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "Goal: $subject"
             textSize = 14f
             setTextColor(Color.parseColor("#67E8F9"))
             gravity = Gravity.CENTER
-        }
-        col.addView(subjTv)
+        })
 
         val timerTv = TextView(activity).apply {
             text = "00:00"
@@ -182,14 +178,13 @@ object FocusShieldUi {
         }
         col.addView(timerTv)
 
-        val remSub = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "remaining in this session"
             textSize = 13f
             setTextColor(Color.parseColor("#94A3B8"))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dp(activity, 24))
-        }
-        col.addView(remSub)
+        })
 
         val prog = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
@@ -205,7 +200,7 @@ object FocusShieldUi {
         }
         col.addView(prog)
 
-        val quoteCard = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "“$quote”"
             textSize = 15f
             setLineSpacing(6f, 1f)
@@ -222,12 +217,11 @@ object FocusShieldUi {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
-        }
-        col.addView(quoteCard)
+        })
 
         col.addView(View(activity).apply { layoutParams = LinearLayout.LayoutParams(1, 0, 1f) })
 
-        val studyBtn = TextView(activity).apply {
+        col.addView(TextView(activity).apply {
             text = "Back to Study Focus"
             textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
@@ -246,8 +240,7 @@ object FocusShieldUi {
                 dismiss()
                 onBackToStudy()
             }
-        }
-        col.addView(studyBtn)
+        })
 
         val holdHint = TextView(activity).apply {
             text = "Hold 5 sec to Emergency Unlock"
@@ -265,10 +258,7 @@ object FocusShieldUi {
         val holdProg = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = 0
-            layoutParams = LinearLayout.LayoutParams(
-                dp(activity, 180),
-                dp(activity, 4)
-            )
+            layoutParams = LinearLayout.LayoutParams(dp(activity, 180), dp(activity, 4))
         }
         col.addView(holdProg)
 
@@ -278,8 +268,7 @@ object FocusShieldUi {
             override fun run() {
                 if (!holding) return
                 val elapsed = SystemClock.uptimeMillis() - holdStart
-                val pct = ((elapsed / 5000f) * 100f).toInt().coerceIn(0, 100)
-                holdProg.progress = pct
+                holdProg.progress = ((elapsed / 5000f) * 100f).toInt().coerceIn(0, 100)
                 holdHint.text = "Keep holding… ${((5000 - elapsed).coerceAtLeast(0) / 1000) + 1}s"
                 if (elapsed >= 5000L) {
                     holding = false
@@ -320,12 +309,9 @@ object FocusShieldUi {
                     return
                 }
                 val sec = remMs / 1000L
-                val m = sec / 60L
-                val s = sec % 60L
-                timerTv.text = "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
+                timerTv.text = "${(sec / 60L).toString().padStart(2, '0')}:${(sec % 60L).toString().padStart(2, '0')}"
                 val totalMs = totalMin * 60_000L
-                val donePct = (((totalMs - remMs).coerceAtLeast(0L) * 100L) / totalMs).toInt().coerceIn(0, 100)
-                prog.progress = donePct
+                prog.progress = (((totalMs - remMs).coerceAtLeast(0L) * 100L) / totalMs).toInt().coerceIn(0, 100)
                 handler.postDelayed(this, 500L)
             }
         }

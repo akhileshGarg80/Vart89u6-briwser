@@ -14,6 +14,7 @@ import {
   RotateCw,
   Scissors,
   Shapes,
+  Sparkles,
   Trash2,
   Type,
   Undo2,
@@ -21,6 +22,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import {
+  InstaStoryAutoStudio,
+  type AutoDesignSpec,
+  type AutoPhotoAsset,
+} from './InstaStoryAutoStudio';
 
 type LayerShape = 'normal' | 'rounded' | 'circle' | 'polaroid';
 type TextStyleMode = 'pill-dark' | 'pill-light' | 'clean' | 'vermilion';
@@ -83,30 +89,6 @@ const SHAPE_LABEL: Record<LayerShape, string> = {
 const TEXT_STYLES: TextStyleMode[] = ['pill-dark', 'pill-light', 'clean', 'vermilion'];
 const DURATION_PRESETS = [15, 30, 60, 90]; // seconds (0 = Full)
 
-const SAMPLE_ASSETS: MediaAsset[] = [
-  {
-    id: 'sample-hero',
-    kind: 'photo',
-    src: '/src/assets/images/infinity_hero_banner_1798486437295.jpg',
-    name: 'OmniX',
-    aspect: 16 / 9,
-  },
-  {
-    id: 'sample-engine',
-    kind: 'photo',
-    src: '/src/assets/images/infinity_hero_banner_1798486437295.jpg',
-    name: 'Layers',
-    aspect: 16 / 9,
-  },
-  {
-    id: 'sample-logo',
-    kind: 'photo',
-    src: '/src/assets/images/nexora_app_logo_1798519316617.jpg',
-    name: 'Mark',
-    aspect: 1,
-  },
-];
-
 function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -160,11 +142,13 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
   const cancelExportRef = useRef(false);
 
   const [bgIndex, setBgIndex] = useState(0);
+  const [autoBgOverride, setAutoBgOverride] = useState<{ from: string; to: string } | null>(null);
+  const [showAutoStudio, setShowAutoStudio] = useState(false);
   const [drawer, setDrawer] = useState<'media' | 'music' | 'trim' | 'bg' | 'layouts'>('media');
   const [previewMode, setPreviewMode] = useState(false);
 
-  // Media tray ONLY (canvas starts clean — drag & drop onto story!)
-  const [assets, setAssets] = useState<MediaAsset[]>(SAMPLE_ASSETS);
+  // Start completely clean — only user-added photos & videos appear
+  const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [layers, setLayers] = useState<StoryLayer[]>([]);
   const [undoStack, setUndoStack] = useState<StoryLayer[][]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -209,7 +193,10 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
     startAngle: number;
   } | null>(null);
 
-  const theme = BG_THEMES[bgIndex];
+  const baseTheme = BG_THEMES[bgIndex];
+  const theme = autoBgOverride
+    ? { ...baseTheme, from: autoBgOverride.from, to: autoBgOverride.to }
+    : baseTheme;
   const selectedLayer = layers.find((l) => l.id === selectedId) || null;
   const videoLayers = layers.filter((l) => l.kind === 'video');
   const hasMusic = Boolean(musicSrc);
@@ -470,9 +457,9 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
       cy: Math.min(0.88, Math.max(0.12, cy)),
       widthFrac: asset.aspect > 1.25 ? 0.72 : 0.56,
       scale: 1,
-      rotation: Math.round((Math.random() - 0.5) * 60) / 10,
+      rotation: 0,
       flipX: false,
-      shape: 'rounded',
+      shape: 'normal',
     };
     setLayers((prev) => [...prev, newLayer]);
     setSelectedId(id);
@@ -587,12 +574,12 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
 
     let next: StoryLayer[] = [];
     if (mode === 'split') {
-      next = [mk(pick(0), 0.5, 0.27, 0.88, 0, 'rounded'), mk(pick(1), 0.5, 0.72, 0.88, 0, 'rounded')];
+      next = [mk(pick(0), 0.5, 0.27, 0.88, 0, 'normal'), mk(pick(1), 0.5, 0.72, 0.88, 0, 'normal')];
     } else if (mode === 'triple') {
       next = [
-        mk(pick(0), 0.5, 0.28, 0.88, -1.5, 'rounded'),
-        mk(pick(1), 0.28, 0.68, 0.44, -3, 'polaroid'),
-        mk(pick(2), 0.72, 0.70, 0.44, 3.5, 'polaroid'),
+        mk(pick(0), 0.5, 0.28, 0.88, 0, 'normal'),
+        mk(pick(1), 0.28, 0.68, 0.44, -2, 'polaroid'),
+        mk(pick(2), 0.72, 0.70, 0.44, 2, 'polaroid'),
       ];
     } else if (mode === 'quad') {
       next = [
@@ -600,10 +587,10 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
         [0.73, 0.3],
         [0.27, 0.68],
         [0.73, 0.68],
-      ].map(([cx, cy], i) => mk(pick(i), cx, cy, 0.44, i % 2 === 0 ? -2 : 2, 'rounded'));
+      ].map(([cx, cy], i) => mk(pick(i), cx, cy, 0.44, 0, 'normal'));
     } else if (mode === 'polaroid') {
       next = Array.from({ length: Math.min(3, pool.length) }).map((_, i) =>
-        mk(pick(i), 0.5 + (i - 1) * 0.08, 0.32 + i * 0.16, 0.72, i % 2 === 0 ? -5 : 5, 'polaroid')
+        mk(pick(i), 0.5 + (i - 1) * 0.08, 0.32 + i * 0.16, 0.72, i % 2 === 0 ? -4 : 4, 'polaroid')
       );
     } else {
       const count = Math.min(Math.max(4, mediaLayers.length), pool.length);
@@ -613,8 +600,8 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
           0.28 + ((i * 37) % 46) / 100,
           0.22 + ((i * 29) % 58) / 100,
           0.54,
-          ((i * 19) % 28) - 14,
-          i % 3 === 0 ? 'polaroid' : i % 3 === 1 ? 'rounded' : 'circle'
+          ((i * 19) % 24) - 12,
+          i % 2 === 0 ? 'polaroid' : 'normal'
         )
       );
     }
@@ -740,10 +727,10 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             const pad = Math.max(14, w * 0.055);
             const bot = Math.max(48, w * 0.19);
             ctx.fillStyle = '#FFFFFF';
-            drawRoundedRectPath(ctx, -w / 2 - pad, -h / 2 - pad, w + pad * 2, h + pad + bot, 14);
-            ctx.fill();
+            ctx.fillRect(-w / 2 - pad, -h / 2 - pad, w + pad * 2, h + pad + bot);
             ctx.save();
-            drawRoundedRectPath(ctx, -w / 2, -h / 2, w, h, 6);
+            ctx.beginPath();
+            ctx.rect(-w / 2, -h / 2, w, h);
             ctx.clip();
             ctx.drawImage(mediaEl, -w / 2, -h / 2, w, h);
             ctx.restore();
@@ -761,9 +748,14 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             ctx.drawImage(mediaEl, (-nw * cover) / 2, (-nh * cover) / 2, nw * cover, nh * cover);
             ctx.restore();
           } else {
-            const rad = layer.shape === 'rounded' ? Math.min(w, h) * 0.11 : 8;
+            const rad = layer.shape === 'rounded' ? Math.min(w, h) * 0.11 : 0;
             ctx.save();
-            drawRoundedRectPath(ctx, -w / 2, -h / 2, w, h, rad);
+            if (rad > 0) {
+              drawRoundedRectPath(ctx, -w / 2, -h / 2, w, h, rad);
+            } else {
+              ctx.beginPath();
+              ctx.rect(-w / 2, -h / 2, w, h);
+            }
             ctx.clip();
             ctx.drawImage(mediaEl, -w / 2, -h / 2, w, h);
             ctx.restore();
@@ -985,12 +977,12 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           <button
             type="button"
             onClick={handleUndo}
             title="Undo"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-white/[0.07] text-zinc-100"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.07] text-zinc-100"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -998,7 +990,7 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             type="button"
             onClick={addTextSticker}
             title="Text"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-white/[0.07] text-zinc-100"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.07] text-zinc-100"
           >
             <Type className="h-3.5 w-3.5" />
           </button>
@@ -1006,7 +998,7 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             type="button"
             onClick={() => setDrawer((d) => (d === 'music' ? 'media' : 'music'))}
             title="Music (auto-mutes videos)"
-            className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
               drawer === 'music' || hasMusic
                 ? 'border-[#FF4D2A] bg-[#FF4D2A]/20 text-[#FF6B4D]'
                 : 'border-white/12 bg-white/[0.07] text-zinc-100'
@@ -1018,7 +1010,7 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             type="button"
             onClick={() => setDrawer((d) => (d === 'bg' ? 'media' : 'bg'))}
             title="Backdrop"
-            className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
               drawer === 'bg'
                 ? 'border-[#FF4D2A] bg-[#FF4D2A]/20 text-[#FF6B4D]'
                 : 'border-white/12 bg-white/[0.07] text-zinc-100'
@@ -1030,7 +1022,7 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             type="button"
             onClick={() => setDrawer((d) => (d === 'layouts' ? 'media' : 'layouts'))}
             title="Quick Arrange"
-            className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
               drawer === 'layouts'
                 ? 'border-[#FF4D2A] bg-[#FF4D2A]/20 text-[#FF6B4D]'
                 : 'border-white/12 bg-white/[0.07] text-zinc-100'
@@ -1041,11 +1033,29 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
           <button
             type="button"
             onClick={() => {
+              const hasMedia =
+                assets.some((a) => (a.kind === 'photo' || a.kind === 'video') && a.src) ||
+                layers.some((l) => (l.kind === 'photo' || l.kind === 'video') && l.src);
+              if (!hasMedia) {
+                flash('Pehle neeche Add se photo ya video add karo!');
+                return;
+              }
+              setShowAutoStudio(true);
+            }}
+            title="Auto Design Studio"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#FF6B4A] to-[#FF2E63] px-2.5 text-[10px] font-extrabold text-white shadow-md active:scale-95"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>Auto</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setPreviewMode((p) => !p);
               setSelectedId(null);
             }}
             title="Preview"
-            className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
               previewMode
                 ? 'border-[#FF4D2A] bg-[#FF4D2A] text-white'
                 : 'border-white/12 bg-white/[0.07] text-zinc-100'
@@ -1166,23 +1176,23 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
                   {layer.kind === 'photo' && layer.src ? (
                     layer.shape === 'polaroid' ? (
                       <div
-                        className="bg-white shadow-xl"
+                        className="bg-white shadow-xl rounded-none"
                         style={{
                           padding: `${polaroidPad}px ${polaroidPad}px ${polaroidBot}px`,
                           margin: `${-polaroidPad}px`,
                           width: w + polaroidPad * 2,
                           height: h + polaroidPad + polaroidBot,
-                          borderRadius: 5,
+                          borderRadius: 0,
                         }}
                       >
-                        <img src={layer.src} alt="" draggable={false} className="h-full w-full rounded-[2px] object-cover pointer-events-none" />
+                        <img src={layer.src} alt="" draggable={false} className="h-full w-full rounded-none object-cover pointer-events-none" />
                       </div>
                     ) : layer.shape === 'circle' ? (
                       <div className="h-full w-full overflow-hidden rounded-full border-2 border-white/95 shadow-xl">
                         <img src={layer.src} alt="" draggable={false} className="h-full w-full object-cover pointer-events-none" />
                       </div>
                     ) : (
-                      <div className={`h-full w-full overflow-hidden shadow-xl ${layer.shape === 'rounded' ? 'rounded-[12px]' : 'rounded-[3px]'}`}>
+                      <div className={`h-full w-full overflow-hidden shadow-xl ${layer.shape === 'rounded' ? 'rounded-[12px]' : 'rounded-none'}`}>
                         <img src={layer.src} alt="" draggable={false} className="h-full w-full object-cover pointer-events-none" />
                       </div>
                     )
@@ -1190,12 +1200,12 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
                     <div
                       className={`relative h-full w-full overflow-hidden shadow-xl ${
                         layer.shape === 'polaroid'
-                          ? 'bg-white rounded-[5px]'
+                          ? 'bg-white rounded-none'
                           : layer.shape === 'circle'
                           ? 'rounded-full border-2 border-white/95'
                           : layer.shape === 'rounded'
                           ? 'rounded-[12px]'
-                          : 'rounded-[3px]'
+                          : 'rounded-none'
                       }`}
                       style={
                         layer.shape === 'polaroid'
@@ -1560,7 +1570,10 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
                   <button
                     key={bg.id}
                     type="button"
-                    onClick={() => setBgIndex(i)}
+                    onClick={() => {
+                      setAutoBgOverride(null);
+                      setBgIndex(i);
+                    }}
                     style={{ background: `linear-gradient(135deg, ${bg.from}, ${bg.to})` }}
                     className={`h-9 w-9 shrink-0 rounded-xl border ${
                       i === bgIndex ? 'border-[#FF4D2A] ring-2 ring-[#FF4D2A]/50' : 'border-white/20'
@@ -1652,6 +1665,78 @@ export function InstaStoryOverlay({ accentColor, onClose }: InstaStoryOverlayPro
             </div>
           )}
         </div>
+      )}
+
+      {showAutoStudio && (
+        <InstaStoryAutoStudio
+          assets={(() => {
+            const seen = new Set<string>();
+            const list: AutoPhotoAsset[] = [];
+            for (const a of assets) {
+              if ((a.kind === 'photo' || a.kind === 'video') && a.src && !seen.has(a.src)) {
+                seen.add(a.src);
+                list.push({
+                  id: a.id,
+                  src: a.src,
+                  name: a.name,
+                  aspect: a.aspect || 1,
+                  kind: a.kind,
+                  duration: a.duration,
+                });
+              }
+            }
+            for (const l of layers) {
+              if ((l.kind === 'photo' || l.kind === 'video') && l.src && !seen.has(l.src)) {
+                seen.add(l.src);
+                list.push({
+                  id: l.id,
+                  src: l.src,
+                  name: l.kind === 'video' ? 'Video' : 'Photo',
+                  aspect: l.aspect || 1,
+                  kind: l.kind === 'video' ? 'video' : 'photo',
+                  duration: l.duration,
+                });
+              }
+            }
+            return list;
+          })()}
+          onClose={() => setShowAutoStudio(false)}
+          onApplyToEditor={(spec: AutoDesignSpec, chosen: AutoPhotoAsset[]) => {
+            if (chosen.length === 0) {
+              setShowAutoStudio(false);
+              return;
+            }
+            pushUndo();
+            const keepOverlays = layers.filter((l) => l.kind === 'text' || l.kind === 'music');
+            const applied: StoryLayer[] = spec.slots.map((slot) => {
+              const media = chosen[slot.assetIdx % chosen.length];
+              const isVid = media.kind === 'video';
+              return {
+                id: uid(isVid ? 'video' : 'photo'),
+                kind: isVid ? 'video' : 'photo',
+                src: media.src,
+                aspect: (slot.wFrac * 9) / Math.max(0.05, slot.hFrac * 16),
+                duration: media.duration,
+                trimStart: isVid ? 0 : undefined,
+                trimLength: isVid ? Math.min(30, Math.ceil(media.duration || 30)) : undefined,
+                cx: slot.cx,
+                cy: slot.cy,
+                widthFrac: slot.wFrac,
+                scale: 1,
+                rotation: slot.rotDeg ?? 0,
+                flipX: false,
+                shape: (slot.bottomPadFrac ?? 0) > 0.02 ? 'polaroid' : 'normal',
+              };
+            });
+            setAutoBgOverride({ from: spec.bgStart, to: spec.bgEnd });
+            setLayers([...applied, ...keepOverlays]);
+            const firstVid = applied.find((l) => l.kind === 'video');
+            setActiveAudioVideoId(firstVid ? firstVid.id : null);
+            setSelectedId(null);
+            setShowAutoStudio(false);
+            flash(`Applied ${spec.name}`);
+          }}
+        />
       )}
     </div>
   );

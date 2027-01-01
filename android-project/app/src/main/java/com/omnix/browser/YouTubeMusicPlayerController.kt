@@ -36,7 +36,11 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.random.Random
 
 /**
@@ -66,6 +70,10 @@ class YouTubeMusicPlayerController(
     private var uiBuilt = false
     private var lastNotifiedVideoId: String = ""
     private var lastNotifiedPlaying: Boolean = false
+    private var playerHotReady = false
+    private var hasAudioDocStart = false
+    private var activeSwitchSeq = 0
+    private var ytMusicPrewarmed = false
 
     var isOpen: Boolean = false
         private set
@@ -213,6 +221,8 @@ class YouTubeMusicPlayerController(
         updatePlaybackViews()
         renderActiveTab()
         onVisibilityChanged()
+        // Pre-warm audio renderer & TLS connections the instant YT Music opens so first tap plays super fast!
+        prewarmMusicEngine()
 
         val now = System.currentTimeMillis()
         val staleFeed = hasLoadedInitialFeed &&
@@ -221,6 +231,36 @@ class YouTubeMusicPlayerController(
         if (!hasLoadedInitialFeed || staleFeed) {
             hasLoadedInitialFeed = true
             fetchFeed(activeMood)
+        }
+    }
+
+    private fun prewarmMusicEngine() {
+        ensureAudioWebView()
+        if (ytMusicPrewarmed) return
+        ytMusicPrewarmed = true
+        Thread {
+            val urls = arrayOf(
+                "https://m.youtube.com/favicon.ico",
+                "https://redirector.googlevideo.com",
+                "https://youtubei.googleapis.com"
+            )
+            urls.forEach { u ->
+                try {
+                    val conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "HEAD"
+                        connectTimeout = 2200
+                        readTimeout = 2200
+                        instanceFollowRedirects = false
+                    }
+                    conn.connect()
+                    conn.disconnect()
+                } catch (_: Exception) {
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "OmniX-YTMusicWarm"
+            start()
         }
     }
 
@@ -274,6 +314,8 @@ class YouTubeMusicPlayerController(
         } catch (_: Exception) {
         }
         audioWebView = null
+        playerHotReady = false
+        activeSwitchSeq++
         mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -1771,8 +1813,51 @@ class YouTubeMusicPlayerController(
         store.recordRecentMusicTrack(track)
 
         ensureAudioWebView()
-        val watchUrl = "https://m.youtube.com/watch?v=${track.videoId}"
-        audioWebView?.loadUrl(watchUrl)
+        val seq = ++activeSwitchSeq
+        val vid = track.videoId.replace("'", "").replace("\"", "")
+        if (playerHotReady) {
+            // INSTANT zero-reload song switch (~0.3s) inside the already-hot YouTube player!
+            audioWebView?.evaluateJavascript(
+                """
+                (function(){
+                    window.__tbUserPaused=false;
+                    if(window.__omnixSetTargetVideo) window.__omnixSetTargetVideo('$vid');
+                    var p=document.querySelector('#movie_player,.html5-video-player');
+                    if(p&&typeof p.loadVideoById==='function'){
+                        try{
+                            p.loadVideoById({videoId:'$vid',startSeconds:0,suggestedQuality:'tiny'});
+                            if(typeof p.setPlaybackQualityRange==='function') p.setPlaybackQualityRange('tiny','small');
+                            if(typeof p.setPlaybackQuality==='function') p.setPlaybackQuality('tiny');
+                            if(typeof p.playVideo==='function') p.playVideo();
+                            return 'HOT';
+                        }catch(e){}
+                    }
+                    return 'COLD';
+                })();
+                """.trimIndent()
+            ) { res ->
+                if (seq != activeSwitchSeq) return@evaluateJavascript
+                if (res == null || !res.contains("HOT")) {
+                    playerHotReady = false
+                    audioWebView?.loadUrl("https://m.youtube.com/watch?v=$vid&autoplay=1")
+                } else {
+                    // Safety check: if hot switch didn't actually start the new video in 2.6s, fallback cleanly
+                    mainHandler.postDelayed({
+                        if (seq != activeSwitchSeq || currentTrack?.videoId != vid) return@postDelayed
+                        audioWebView?.evaluateJavascript(
+                            "(function(){var p=document.querySelector('#movie_player,.html5-video-player');var v=document.querySelector('video');var id=p&&p.getVideoData?p.getVideoData().video_id:'';return (id==='$vid'&&v&&v.readyState>=1)?'OK':'FAIL';})();"
+                        ) { checkRes ->
+                            if (seq == activeSwitchSeq && currentTrack?.videoId == vid && (checkRes == null || !checkRes.contains("OK"))) {
+                                playerHotReady = false
+                                audioWebView?.loadUrl("https://m.youtube.com/watch?v=$vid&autoplay=1")
+                            }
+                        }
+                    }, 2600L)
+                }
+            }
+        } else {
+            audioWebView?.loadUrl("https://m.youtube.com/watch?v=$vid&autoplay=1")
+        }
         onRequestNotificationPermission()
 
         updatePlaybackViews()
@@ -2042,6 +2127,8 @@ class YouTubeMusicPlayerController(
         currentTrack = null
         currentSec = 0
         durationSec = 0
+        playerHotReady = false
+        activeSwitchSeq++
         audioWebView?.loadUrl("about:blank")
         miniPlayerContainer.visibility = View.GONE
         if (uiBuilt) updatePlaybackViews()
@@ -2074,10 +2161,19 @@ class YouTubeMusicPlayerController(
                 javaScriptEnabled = true
                 domStorageEnabled = true
                 mediaPlaybackRequiresUserGesture = false
+                // Huge speed boost: invisible 1px audio player NEVER needs to download images/thumbnails/avatars!
+                loadsImagesAutomatically = false
+                blockNetworkImage = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 userAgentString =
                     "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+                } catch (_: Exception) {
+                }
             }
             addJavascriptInterface(MusicBridge(), "TurboMusicBridge")
             webChromeClient = WebChromeClient()
@@ -2086,6 +2182,14 @@ class YouTubeMusicPlayerController(
                     view: WebView?,
                     request: WebResourceRequest?
                 ): WebResourceResponse? {
+                    val uri = request?.url
+                    if (uri != null && !request.isForMainFrame) {
+                        val host = uri.host?.lowercase().orEmpty()
+                        // Drop heavy thumbnails, avatars & fonts inside the invisible audio-only WebView so audio starts instantly!
+                        if (host.endsWith("ytimg.com") || host.endsWith("ggpht.com") || host.endsWith("fonts.gstatic.com")) {
+                            return WebResourceResponse("image/gif", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                        }
+                    }
                     if (store.adBlockEnabled && AdBlockEngine.shouldBlock(request)) {
                         return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                     }
@@ -2108,6 +2212,21 @@ class YouTubeMusicPlayerController(
                 }
             }
         }
+        hasAudioDocStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        if (hasAudioDocStart) {
+            try {
+                WebViewCompat.addDocumentStartJavaScript(
+                    wv,
+                    AdBlockEngine.preconnectJs + "\n" +
+                        AdBlockEngine.youtubeAdKillerJs + "\n" +
+                        AdBlockEngine.backgroundKeepAliveJs + "\n" +
+                        AUDIO_CONTROLLER_JS,
+                    setOf("https://*.youtube.com", "https://youtube.com", "https://m.youtube.com")
+                )
+            } catch (_: Exception) {
+                hasAudioDocStart = false
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             wv.settings.offscreenPreRaster = false
         }
@@ -2118,13 +2237,21 @@ class YouTubeMusicPlayerController(
 
     private fun injectAudioController(view: WebView?) {
         if (view == null) return
-        view.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
+        if (!hasAudioDocStart) {
+            view.evaluateJavascript(AdBlockEngine.preconnectJs, null)
+            view.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
+            view.evaluateJavascript(AdBlockEngine.backgroundKeepAliveJs, null)
+        }
         view.evaluateJavascript(AdBlockEngine.cosmeticFilterJs, null)
-        view.evaluateJavascript(AdBlockEngine.backgroundKeepAliveJs, null)
         view.evaluateJavascript(AUDIO_CONTROLLER_JS, null)
     }
 
     private inner class MusicBridge {
+        @JavascriptInterface
+        fun onPlayerReady() {
+            mainHandler.post { playerHotReady = true }
+        }
+
         @JavascriptInterface
         fun onState(curSec: Int, durSec: Int, playing: Boolean, buffering: Boolean) {
             mainHandler.post {
@@ -2183,6 +2310,11 @@ class YouTubeMusicPlayerController(
                 window.__tbMusicBridgeApplied = true;
                 var sentEnded = false;
                 var lastHref = location.href;
+                var reportedHot = false;
+                window.__omnixSetTargetVideo = function() {
+                    sentEnded = false;
+                    window.__tbUserPaused = false;
+                };
 
                 try {
                     window.addEventListener('pagehide', function(e) { e.stopImmediatePropagation(); }, true);
@@ -2190,12 +2322,27 @@ class YouTubeMusicPlayerController(
                     document.addEventListener('webkitvisibilitychange', function(e) { e.stopImmediatePropagation(); }, true);
                 } catch (e) {}
 
+                function forceAudioTiny(player) {
+                    try {
+                        if (!player) return;
+                        if (typeof player.setPlaybackQualityRange === 'function') player.setPlaybackQualityRange('tiny', 'small');
+                        if (typeof player.setPlaybackQuality === 'function') player.setPlaybackQuality('tiny');
+                    } catch (e) {}
+                }
+
                 function tryStartVideo(v) {
                     if (!v) return;
                     try {
-                        var player = document.querySelector('.html5-video-player, #movie_player');
+                        var player = document.querySelector('#movie_player, .html5-video-player');
+                        if (player && !reportedHot && typeof player.loadVideoById === 'function') {
+                            reportedHot = true;
+                            if (window.TurboMusicBridge && window.TurboMusicBridge.onPlayerReady) {
+                                window.TurboMusicBridge.onPlayerReady();
+                            }
+                        }
                         var isAd = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
                         if (!isAd) {
+                            forceAudioTiny(player);
                             v.muted = false;
                             v.volume = 1.0;
                             if (v.paused && !window.__tbUserPaused) {
@@ -2240,8 +2387,12 @@ class YouTubeMusicPlayerController(
                     }
                     if (!v.__tbEndHook) {
                         v.__tbEndHook = true;
+                        // Instant millisecond auto-play hooks instead of waiting for next poll!
+                        ['loadedmetadata', 'loadeddata', 'canplay'].forEach(function(evt) {
+                            v.addEventListener(evt, function() { tryStartVideo(v); }, { passive: true });
+                        });
                         v.addEventListener('ended', function() {
-                            var player = document.querySelector('.html5-video-player, #movie_player');
+                            var player = document.querySelector('#movie_player, .html5-video-player');
                             var isAd = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
                             if (!isAd && !sentEnded && window.TurboMusicBridge) {
                                 sentEnded = true;
@@ -2249,7 +2400,7 @@ class YouTubeMusicPlayerController(
                             }
                         });
                     }
-                    var player = document.querySelector('.html5-video-player, #movie_player');
+                    var player = document.querySelector('#movie_player, .html5-video-player');
                     var isAd = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
                     if (isAd) {
                         if (window.TurboMusicBridge) {
@@ -2272,7 +2423,7 @@ class YouTubeMusicPlayerController(
                     if (window.TurboMusicBridge) {
                         window.TurboMusicBridge.onState(cur, dur, playing, buffering);
                     }
-                }, 480);
+                }, 260);
             })();
         """
     }

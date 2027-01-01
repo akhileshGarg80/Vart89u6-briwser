@@ -153,6 +153,20 @@ object AdBlockEngine {
         val uri = request.url ?: return false
         val host = uri.host?.lowercase() ?: return false
 
+        // Ultra-fast O(1) bypass BEFORE allocating full URL string — zero CPU overhead on every Reel/Short video chunk!
+        if (
+            host.endsWith("cdninstagram.com") ||
+            host.endsWith("fbcdn.net") ||
+            host.endsWith("ytimg.com") ||
+            host.endsWith("ggpht.com") ||
+            host.endsWith("twimg.com") ||
+            host.endsWith("whatsapp.net") ||
+            host.endsWith("googleusercontent.com") ||
+            host.endsWith("igcdn.com")
+        ) {
+            return false
+        }
+
         if (isBlockedHost(host)) {
             blockedCount += 1
             return true
@@ -165,20 +179,6 @@ object AdBlockEngine {
                 blockedCount += 1
                 return true
             }
-            return false
-        }
-
-        // Fast-path: let clean video/image/font CDN chunks fly straight through without heavy keyword scanning
-        // (Known ad servers & trackers above are already strictly blocked!)
-        if (
-            host.endsWith("ytimg.com") ||
-            host.endsWith("ggpht.com") ||
-            host.endsWith("cdninstagram.com") ||
-            host.endsWith("fbcdn.net") ||
-            host.endsWith("twimg.com") ||
-            host.endsWith("whatsapp.net") ||
-            host.endsWith("googleusercontent.com")
-        ) {
             return false
         }
 
@@ -217,9 +217,23 @@ object AdBlockEngine {
                 var h = location.hostname || '';
                 var origins = [];
                 if (h.indexOf('youtube.com') >= 0) {
-                    origins = ['https://i.ytimg.com','https://yt3.ggpht.com','https://redirector.googlevideo.com','https://www.gstatic.com'];
+                    origins = [
+                        'https://redirector.googlevideo.com',
+                        'https://youtubei.googleapis.com',
+                        'https://i.ytimg.com',
+                        'https://yt3.ggpht.com',
+                        'https://jnn-pa.googleapis.com',
+                        'https://www.gstatic.com',
+                        'https://fonts.gstatic.com',
+                        'https://suggestqueries-clients6.youtube.com'
+                    ];
                 } else if (h.indexOf('instagram.com') >= 0) {
-                    origins = ['https://static.cdninstagram.com','https://scontent.cdninstagram.com'];
+                    origins = [
+                        'https://static.cdninstagram.com',
+                        'https://scontent.cdninstagram.com',
+                        'https://graph.instagram.com',
+                        'https://i.instagram.com'
+                    ];
                 } else if (h.indexOf('facebook.com') >= 0) {
                     origins = ['https://static.xx.fbcdn.net','https://scontent.xx.fbcdn.net'];
                 } else if (h.indexOf('x.com') >= 0 || h.indexOf('twitter.com') >= 0) {
@@ -244,6 +258,255 @@ object AdBlockEngine {
                     head.appendChild(d);
                 }
             } catch (e) {}
+        })();
+    """.trimIndent()
+
+    /**
+     * Ultra-smooth zero-lag engine specifically tuned for Instagram Reels/Feed & YouTube Shorts/Feed.
+     * - Removes heavy WebView GPU-killing backdrop-filter blurs during scroll
+     * - Forces GPU hardware layer promotion on active video & smooth touch scrolling
+     * - Automatically pre-buffers the NEXT upcoming Reel/Short in the background
+     * - Pauses far-offscreen videos immediately so hardware decoders never choke
+     */
+    val socialTurboJs: String = """
+        (function() {
+            if (window.__omnixSocialTurboInstalled) return;
+            var h = location.hostname || '';
+            var isIG = h.indexOf('instagram.com') >= 0;
+            var isYT = h.indexOf('youtube.com') >= 0;
+            if (!isIG && !isYT) return;
+            window.__omnixSocialTurboInstalled = true;
+
+            function injectTurboCss() {
+                if (document.getElementById('__omnix_turbo_css')) return;
+                var head = document.head || document.documentElement;
+                if (!head) return;
+                var st = document.createElement('style');
+                st.id = '__omnix_turbo_css';
+                st.textContent = [
+                    'html, body { overscroll-behavior-y: contain !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y; }',
+                    'video { transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }',
+                    'img { decoding: async; content-visibility: auto; }',
+                    /* Disable GPU-killing frosted blurs on Reels/Shorts overlays during fast scroll */
+                    isIG ? 'div[style*="backdrop-filter"], nav[style*="backdrop-filter"], button[style*="backdrop-filter"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }' : '',
+                    isYT ? 'ytm-reel-player-overlay-renderer, .reel-player-overlay-actions, ytm-pivot-bar-renderer { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }' : ''
+                ].join('\n');
+                head.appendChild(st);
+            }
+
+            injectTurboCss();
+            document.addEventListener('DOMContentLoaded', injectTurboCss, { once: true });
+
+            var timer = null;
+            function optimizeVideos() {
+                try {
+                    var vh = window.innerHeight || 800;
+                    var vids = document.getElementsByTagName('video');
+                    if (!vids || !vids.length) return;
+                    var nextPreloaded = 0;
+                    for (var i = 0; i < vids.length; i++) {
+                        var v = vids[i];
+                        var r = v.getBoundingClientRect();
+                        if (r.width < 20 || r.height < 20) continue;
+                        var distTop = r.bottom;
+                        var distBot = r.top - vh;
+                        var inView = distTop > 40 && distBot < -40;
+                        var justBelow = r.top >= vh - 80 && r.top <= vh * 2.1;
+                        if (inView) {
+                            if (v.preload !== 'auto') v.preload = 'auto';
+                        } else if (justBelow && nextPreloaded < 2) {
+                            // Pre-buffer next upcoming Reel / Short BEFORE the user even swipes!
+                            if (v.preload !== 'auto') v.preload = 'auto';
+                            nextPreloaded += 1;
+                        } else if (r.bottom < -vh * 0.9 || r.top > vh * 2.4) {
+                            // Release far-offscreen hardware decoders immediately to kill stutter
+                            if (!v.paused && !document.hidden) {
+                                try { v.pause(); } catch (e) {}
+                            }
+                            if (v.preload === 'auto') v.preload = 'metadata';
+                        }
+                    }
+                    // Speed up upcoming feed images on Instagram
+                    if (isIG) {
+                        var imgs = document.querySelectorAll('img[loading="lazy"]');
+                        for (var j = 0; j < imgs.length && j < 18; j++) {
+                            var ir = imgs[j].getBoundingClientRect();
+                            if (ir.top < vh * 2.4 && ir.bottom > -vh) {
+                                imgs[j].loading = 'eager';
+                                imgs[j].decoding = 'async';
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function scheduleOptimize() {
+                if (timer) return;
+                timer = setTimeout(function() {
+                    timer = null;
+                    optimizeVideos();
+                }, 110);
+            }
+
+            window.addEventListener('scroll', scheduleOptimize, { passive: true, capture: true });
+            window.addEventListener('touchend', scheduleOptimize, { passive: true });
+            window.addEventListener('resize', scheduleOptimize, { passive: true });
+            setTimeout(optimizeVideos, 350);
+            setTimeout(optimizeVideos, 1200);
+        })();
+    """.trimIndent()
+
+    /**
+     * Dedicated YouTube & YouTube Music Rocket Engine:
+     * - Kills sluggish player spinner/fade delays & poster overlays
+     * - Speculatively pre-warms video links on touchstart (100-250ms BEFORE click even fires!)
+     * - Auto-starts <video> the exact millisecond first frame/audio data arrives (loadeddata/canplay)
+     * - Hooks YouTube SPA navigation (yt-navigate-finish / popstate) for zero-lag instant play
+     */
+    val youtubeRocketJs: String = """
+        (function() {
+            if (window.__omnixYtRocketInstalled) return;
+            var h = location.hostname || '';
+            if (h.indexOf('youtube.com') < 0) return;
+            window.__omnixYtRocketInstalled = true;
+
+            function injectRocketCss() {
+                if (document.getElementById('__omnix_yt_rocket_css')) return;
+                var head = document.head || document.documentElement;
+                if (!head) return;
+                var st = document.createElement('style');
+                st.id = '__omnix_yt_rocket_css';
+                st.textContent = [
+                    '.ytp-spinner, .ytp-cued-thumbnail-overlay-image, .player-loading-spinner, ytm-custom-control .spinner { transition: none !important; animation-duration: 0.45s !important; }',
+                    '.ytp-bezel, .ytp-bezel-text-wrapper, ytm-mealbar-promo-renderer, .upsell-dialog-renderer { display: none !important; }',
+                    '.html5-video-player, #movie_player, video { contain: layout style; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; }',
+                    'ytm-media-item, ytd-rich-item-renderer, ytd-compact-video-renderer, ytmusic-responsive-list-item-renderer { content-visibility: auto; contain-intrinsic-size: auto 260px; }'
+                ].join('\n');
+                head.appendChild(st);
+            }
+            injectRocketCss();
+            document.addEventListener('DOMContentLoaded', injectRocketCss, { once: true });
+
+            var userPaused = false;
+            var lastVideoSrc = '';
+            var prefetchedUrls = Object.create(null);
+
+            function bindInstantPlay(v) {
+                if (!v || v.__omnixRocketBound) return;
+                v.__omnixRocketBound = true;
+                v.preload = 'auto';
+
+                function kickPlay() {
+                    if (userPaused) return;
+                    var isWatch = location.pathname.indexOf('/watch') === 0 || location.pathname.indexOf('/shorts') === 0 || h.indexOf('music.youtube.com') >= 0;
+                    if (!isWatch) return;
+                    if (v.paused && !v.ended) {
+                        var p = document.querySelector('#movie_player, .html5-video-player');
+                        var isAd = p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'));
+                        if (!isAd) {
+                            try { v.play().catch(function(){}); } catch (e) {}
+                        }
+                    }
+                }
+
+                v.addEventListener('pause', function() {
+                    // Track only genuine user pauses while visible & near-playing
+                    if (!document.hidden && !v.ended && v.currentTime > 0.25 && v.readyState >= 2) {
+                        userPaused = true;
+                    }
+                }, { passive: true });
+                v.addEventListener('play', function() {
+                    userPaused = false;
+                }, { passive: true });
+                v.addEventListener('loadedmetadata', kickPlay, { passive: true });
+                v.addEventListener('loadeddata', kickPlay, { passive: true });
+                v.addEventListener('canplay', kickPlay, { passive: true });
+                v.addEventListener('loadstart', function() {
+                    if (v.currentSrc && v.currentSrc !== lastVideoSrc) {
+                        lastVideoSrc = v.currentSrc;
+                        userPaused = false;
+                    }
+                }, { passive: true });
+                kickPlay();
+            }
+
+            function scanAndKick() {
+                try {
+                    var vids = document.getElementsByTagName('video');
+                    for (var i = 0; i < vids.length; i++) {
+                        bindInstantPlay(vids[i]);
+                    }
+                    // On watch pages, auto-click big cued play button instantly if stuck paused
+                    if (!userPaused && (location.pathname.indexOf('/watch') === 0 || h.indexOf('music.youtube.com') >= 0)) {
+                        var v = vids[0];
+                        if (v && v.paused && v.currentTime < 0.1 && !v.ended) {
+                            var bigBtn = document.querySelector('.ytp-large-play-button, button[aria-label="Play"], .player-control-play-pause-icon[aria-pressed="false"]');
+                            if (bigBtn && bigBtn.offsetParent !== null) {
+                                try { bigBtn.click(); } catch (e) {}
+                            }
+                            try { v.play().catch(function(){}); } catch (e) {}
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // Speculative touchstart pre-warm: starts fetching target video metadata 100-250ms BEFORE click finishes!
+            function warmTargetLink(ev) {
+                try {
+                    var el = ev.target;
+                    if (!el || !el.closest) return;
+                    var a = el.closest('a[href*="/watch?v="], a[href*="/shorts/"]');
+                    if (!a) return;
+                    var href = a.href;
+                    if (!href || prefetchedUrls[href]) return;
+                    prefetchedUrls[href] = 1;
+                    // Reset user pause whenever user taps a new video card!
+                    userPaused = false;
+                    var head = document.head || document.documentElement;
+                    if (!head) return;
+                    var link = document.createElement('link');
+                    link.rel = 'prefetch';
+                    link.as = 'document';
+                    link.href = href;
+                    head.appendChild(link);
+                } catch (e) {}
+            }
+            document.addEventListener('touchstart', warmTargetLink, { passive: true, capture: true });
+            document.addEventListener('pointerdown', warmTargetLink, { passive: true, capture: true });
+
+            // Instant SPA route transition hooks
+            function onNav() {
+                userPaused = false;
+                setTimeout(scanAndKick, 20);
+                setTimeout(scanAndKick, 120);
+                setTimeout(scanAndKick, 320);
+            }
+            window.addEventListener('yt-navigate-start', function() { userPaused = false; }, true);
+            window.addEventListener('yt-navigate-finish', onNav, true);
+            window.addEventListener('popstate', onNav, true);
+
+            // Fast MutationObserver specifically watching for newly mounted <video> elements
+            try {
+                var moPending = false;
+                var mo = new MutationObserver(function() {
+                    if (moPending) return;
+                    moPending = true;
+                    setTimeout(function() {
+                        moPending = false;
+                        scanAndKick();
+                    }, 40);
+                });
+                var startObs = function() {
+                    var root = document.body || document.documentElement;
+                    if (root) mo.observe(root, { childList: true, subtree: true });
+                };
+                if (document.body || document.documentElement) startObs();
+                else document.addEventListener('DOMContentLoaded', startObs, { once: true });
+            } catch (e) {}
+
+            scanAndKick();
+            setTimeout(scanAndKick, 120);
+            setTimeout(scanAndKick, 450);
         })();
     """.trimIndent()
 
@@ -366,36 +629,42 @@ object AdBlockEngine {
                 }
             } catch (e) {}
 
-            // Fetch interceptor (blocks real ad beacons + strips /player ad payloads without touching BotGuard/PO-token)
+            // Fetch interceptor (O(1) instant bypass for videoplayback/ytimg chunks + strips /player ad payloads)
             try {
                 var origFetch = window.fetch;
                 if (typeof origFetch === 'function') {
                     window.fetch = function() {
                         var urlArg = arguments[0];
                         var urlStr = typeof urlArg === 'string' ? urlArg : (urlArg && urlArg.url ? urlArg.url : '');
+                        // Zero-overhead fast path: NEVER wrap streaming video/audio chunks or thumbnails in regex/Promise chains!
+                        if (urlStr && (urlStr.indexOf('videoplayback') >= 0 || urlStr.indexOf('i.ytimg.com') >= 0 || urlStr.indexOf('yt3.ggpht.com') >= 0) && urlStr.indexOf('adformat=') < 0 && urlStr.indexOf('&oad=') < 0) {
+                            return origFetch.apply(this, arguments);
+                        }
                         var isAdPing = /\/pagead\/|\/api\/stats\/ads|\/ptracking|\/ad_break|doubleclick|googlesyndication|imasdk\.googleapis/i.test(urlStr);
                         if (isAdPing) {
                             return Promise.resolve(new Response('', { status: 204 }));
                         }
-                        return origFetch.apply(this, arguments).then(function(res) {
-                            // Only rewrite tiny /player payloads so multi-MB browse/search/next responses stream at full native speed!
-                            if (res && res.ok && /\/youtubei\/v1\/player\b/i.test(urlStr)) {
-                                return res.clone().json().then(function(data) {
-                                    stripAdsObj(data);
-                                    return new Response(JSON.stringify(data), {
-                                        status: res.status,
-                                        statusText: res.statusText,
-                                        headers: res.headers
-                                    });
-                                }).catch(function() { return res; });
-                            }
-                            return res;
-                        });
+                        if (urlStr.indexOf('/youtubei/v1/player') >= 0) {
+                            return origFetch.apply(this, arguments).then(function(res) {
+                                if (res && res.ok) {
+                                    return res.clone().json().then(function(data) {
+                                        stripAdsObj(data);
+                                        return new Response(JSON.stringify(data), {
+                                            status: res.status,
+                                            statusText: res.statusText,
+                                            headers: res.headers
+                                        });
+                                    }).catch(function() { return res; });
+                                }
+                                return res;
+                            });
+                        }
+                        return origFetch.apply(this, arguments);
                     };
                 }
             } catch (e) {}
 
-            // XMLHttpRequest interceptor (catches legacy YouTube mobile requests bypassing fetch)
+            // XMLHttpRequest interceptor (O(1) fast path for streaming video/audio chunks)
             try {
                 var origOpen = XMLHttpRequest.prototype.open;
                 var origSend = XMLHttpRequest.prototype.send;
@@ -404,7 +673,11 @@ object AdBlockEngine {
                     return origOpen.apply(this, arguments);
                 };
                 XMLHttpRequest.prototype.send = function() {
-                    if (this.__tbUrl && /\/pagead\/|\/api\/stats\/ads|\/ptracking|\/ad_break|doubleclick|googlesyndication/i.test(this.__tbUrl)) {
+                    var u = this.__tbUrl;
+                    if (u && (u.indexOf('videoplayback') >= 0 || u.indexOf('i.ytimg.com') >= 0) && u.indexOf('adformat=') < 0) {
+                        return origSend.apply(this, arguments);
+                    }
+                    if (u && /\/pagead\/|\/api\/stats\/ads|\/ptracking|\/ad_break|doubleclick|googlesyndication/i.test(u)) {
                         try { this.abort(); } catch (e) {}
                         return;
                     }

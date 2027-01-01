@@ -6,16 +6,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Offline store for Study Focus Mode state, stats, and the 30 App-Store
- * web-app host mappings (used for full-screen mode, 0.25s bottom hold to
- * return to App Store, instant persistent login resume, and Focus blocking).
+ * Offline store for Study Focus Mode state, stats, real phone app package locks,
+ * and the 30 App-Store web-app host mappings.
  */
 object FocusStore {
     private const val PREFS = "omnix_focus_v1"
     private const val KEY_STATE = "focus_state_json"
     private const val KEY_STATS = "focus_stats_json"
 
-    // Map of appId -> matching host suffixes (lowercase)
     val WEB_APP_HOSTS: Map<String, List<String>> = linkedMapOf(
         "wa_instagram" to listOf("instagram.com"),
         "wa_facebook" to listOf("facebook.com", "fb.com"),
@@ -122,7 +120,7 @@ object FocusStore {
 
     fun setStateJson(context: Context, json: String): Boolean {
         return try {
-            JSONObject(json) // validate
+            JSONObject(json)
             prefs(context).edit().putString(KEY_STATE, json).commit()
             true
         } catch (_: Exception) {
@@ -135,7 +133,7 @@ object FocusStore {
 
     fun setStatsJson(context: Context, json: String): Boolean {
         return try {
-            JSONObject(json) // validate
+            JSONObject(json)
             prefs(context).edit().putString(KEY_STATS, json).commit()
             true
         } catch (_: Exception) {
@@ -149,7 +147,6 @@ object FocusStore {
             if (!obj.optBoolean("active", false)) return null
             val endAt = obj.optLong("endAtMs", 0L)
             if (endAt <= System.currentTimeMillis()) {
-                // Auto-clear expired session cleanly
                 obj.put("active", false)
                 prefs(context).edit().putString(KEY_STATE, obj.toString()).apply()
                 return null
@@ -205,7 +202,6 @@ object FocusStore {
         } catch (_: Exception) {}
     }
 
-    /** Clean CSS injected into YouTube while Study Focus Mode is active to block Shorts & Home feed distractions. */
     const val YT_FOCUS_CSS_JS = """
         (function(){
           try {

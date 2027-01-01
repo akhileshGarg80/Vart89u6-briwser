@@ -1916,8 +1916,12 @@ class MainActivity : AppCompatActivity() {
         Thread {
             val hosts = arrayOf(
                 "m.youtube.com",
+                "music.youtube.com",
                 "www.youtube.com",
                 "youtubei.googleapis.com",
+                "redirector.googlevideo.com",
+                "jnn-pa.googleapis.com",
+                "suggestqueries-clients6.youtube.com",
                 "i.ytimg.com",
                 "yt3.ggpht.com",
                 "www.instagram.com",
@@ -1933,6 +1937,26 @@ class MainActivity : AppCompatActivity() {
             hosts.forEach { host ->
                 try {
                     java.net.InetAddress.getByName(host)
+                } catch (_: Exception) {
+                }
+            }
+            // Also warm TCP + TLS handshakes for YouTube & YT Music so the very first tap plays instantly!
+            val tlsUrls = arrayOf(
+                "https://m.youtube.com/favicon.ico",
+                "https://youtubei.googleapis.com",
+                "https://redirector.googlevideo.com",
+                "https://i.ytimg.com/vi/dQw4w9WgXcQ/default.jpg"
+            )
+            tlsUrls.forEach { rawUrl ->
+                try {
+                    val conn = (java.net.URL(rawUrl).openConnection() as java.net.HttpURLConnection).apply {
+                        requestMethod = "HEAD"
+                        connectTimeout = 2200
+                        readTimeout = 2200
+                        instanceFollowRedirects = false
+                    }
+                    conn.connect()
+                    conn.disconnect()
                 } catch (_: Exception) {
                 }
             }
@@ -2249,8 +2273,18 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             settings.offscreenPreRaster = true
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                // Keep active WebView compositor at full priority so Reels/Shorts never drop frames
+                webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+            } catch (_: Exception) {
+            }
+        }
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
         // Use LAYER_TYPE_NONE with manifest hardwareAccelerated="true" so Chromium composites
-        // YouTube Shorts/video hardware overlays directly (fixes black-video / audio-only frame drops).
+        // YouTube Shorts/Instagram Reels hardware overlays directly (zero stutter / zero black frame).
         webView.setLayerType(View.LAYER_TYPE_NONE, null)
         if (store.desktopMode) {
             settings.userAgentString = DESKTOP_USER_AGENT
@@ -2283,6 +2317,25 @@ class MainActivity : AppCompatActivity() {
                     webView,
                     AdBlockEngine.cosmeticFilterJs + "\n" + AdBlockEngine.youtubeAdKillerJs,
                     setOf("https://*.youtube.com", "https://youtube.com", "https://m.youtube.com", "https://music.youtube.com")
+                )
+            } catch (_: Exception) {
+            }
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            try {
+                WebViewCompat.addDocumentStartJavaScript(
+                    webView,
+                    AdBlockEngine.preconnectJs + "\n" + AdBlockEngine.socialTurboJs + "\n" + AdBlockEngine.youtubeRocketJs,
+                    setOf(
+                        "https://*.instagram.com",
+                        "https://instagram.com",
+                        "https://www.instagram.com",
+                        "https://*.youtube.com",
+                        "https://youtube.com",
+                        "https://m.youtube.com",
+                        "https://www.youtube.com",
+                        "https://music.youtube.com"
+                    )
                 )
             } catch (_: Exception) {
             }
@@ -2353,7 +2406,15 @@ class MainActivity : AppCompatActivity() {
                 if (store.adBlockEnabled && !hasDocStartScript && AdBlockEngine.isYouTubeHost(url)) {
                     view?.evaluateJavascript(AdBlockEngine.youtubeAdKillerJs, null)
                 }
-                view?.evaluateJavascript(AdBlockEngine.preconnectJs, null)
+                if (!hasDocStartScript || (!AdBlockEngine.isYouTubeHost(url) && !url.contains("instagram.com"))) {
+                    view?.evaluateJavascript(AdBlockEngine.preconnectJs, null)
+                }
+                if (!hasDocStartScript && (url.contains("instagram.com") || AdBlockEngine.isYouTubeHost(url))) {
+                    view?.evaluateJavascript(AdBlockEngine.socialTurboJs, null)
+                    if (AdBlockEngine.isYouTubeHost(url)) {
+                        view?.evaluateJavascript(AdBlockEngine.youtubeRocketJs, null)
+                    }
+                }
                 if (AdBlockEngine.isYouTubeHost(url)) {
                     applyYouTubeFocusMode(view)
                 } else {
@@ -4160,7 +4221,7 @@ class MainActivity : AppCompatActivity() {
                 "Your favorite content\nanytime, anywhere.",
                 "▸  Open YouTube  »",
                 R.drawable.hero_youtube_3d
-            ) { navigateSite(QuickSite("hero-yt", "YouTube", "https://www.youtube.com", "default", "", "")) },
+            ) { navigateSite(QuickSite("hero-yt", "YouTube", "https://m.youtube.com", "default", "", "")) },
             HeroSlide(
                 "Live", "Ad-Free", "YT Music",
                 "Play ", "Music",
