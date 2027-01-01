@@ -1967,26 +1967,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Volatile
+    private var lastCookieFlushMs: Long = 0L
+
     private fun flushAllCookies() {
-        try {
-            CookieManager.getInstance().flush()
-        } catch (_: Exception) {
-        }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+        val now = System.currentTimeMillis()
+        if (now - lastCookieFlushMs < 1500L) return
+        lastCookieFlushMs = now
+        val accountGroups = try { store.getAccountGroups() } catch (_: Exception) { emptyList() }
+        Thread {
             try {
-                val profileStore = ProfileStore.getInstance()
-                val seen = HashSet<String>()
-                store.getAccountGroups().forEach { grp ->
-                    val safe = safeProfileName(grp.profileId)
-                    if (safe != "default" && seen.add(safe)) {
-                        try {
-                            profileStore.getOrCreateProfile(safe).cookieManager.flush()
-                        } catch (_: Exception) {
-                        }
-                    }
-                }
+                CookieManager.getInstance().flush()
             } catch (_: Exception) {
             }
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+                try {
+                    val profileStore = ProfileStore.getInstance()
+                    val seen = HashSet<String>()
+                    accountGroups.forEach { grp ->
+                        val safe = safeProfileName(grp.profileId)
+                        if (safe != "default" && seen.add(safe)) {
+                            try {
+                                profileStore.getOrCreateProfile(safe).cookieManager.flush()
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "OmniX-CookieFlush"
+            start()
         }
     }
 

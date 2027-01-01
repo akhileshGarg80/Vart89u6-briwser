@@ -303,9 +303,22 @@ object AdBlockEngine {
                     var vh = window.innerHeight || 800;
                     var vids = document.getElementsByTagName('video');
                     if (!vids || !vids.length) return;
+                    var isYtWatch = isYT && location.pathname.indexOf('/watch') === 0;
+                    var isYtMusic = isYT && h.indexOf('music.youtube.com') >= 0;
+                    // CRITICAL: Never pause or downgrade main movie/song player on YouTube /watch or YT Music when scrolling comments/suggestions!
+                    if (isYtWatch || isYtMusic) {
+                        for (var k = 0; k < vids.length; k++) {
+                            if (vids[k].preload !== 'auto') vids[k].preload = 'auto';
+                        }
+                        return;
+                    }
                     var nextPreloaded = 0;
                     for (var i = 0; i < vids.length; i++) {
                         var v = vids[i];
+                        if (v.closest && v.closest('#movie_player, .html5-video-player')) {
+                            if (v.preload !== 'auto') v.preload = 'auto';
+                            continue;
+                        }
                         var r = v.getBoundingClientRect();
                         if (r.width < 20 || r.height < 20) continue;
                         var distTop = r.bottom;
@@ -319,7 +332,7 @@ object AdBlockEngine {
                             if (v.preload !== 'auto') v.preload = 'auto';
                             nextPreloaded += 1;
                         } else if (r.bottom < -vh * 0.9 || r.top > vh * 2.4) {
-                            // Release far-offscreen hardware decoders immediately to kill stutter
+                            // Release far-offscreen hardware decoders immediately in Shorts/Reels feeds only
                             if (!v.paused && !document.hidden) {
                                 try { v.pause(); } catch (e) {}
                             }
@@ -389,7 +402,14 @@ object AdBlockEngine {
 
             var userPaused = false;
             var lastVideoSrc = '';
-            var prefetchedUrls = Object.create(null);
+            var touchStartX = 0;
+            var touchStartY = 0;
+
+            function isPlayableRoute() {
+                return location.pathname.indexOf('/watch') === 0 ||
+                    location.pathname.indexOf('/shorts') === 0 ||
+                    h.indexOf('music.youtube.com') >= 0;
+            }
 
             function bindInstantPlay(v) {
                 if (!v || v.__omnixRocketBound) return;
@@ -397,9 +417,7 @@ object AdBlockEngine {
                 v.preload = 'auto';
 
                 function kickPlay() {
-                    if (userPaused) return;
-                    var isWatch = location.pathname.indexOf('/watch') === 0 || location.pathname.indexOf('/shorts') === 0 || h.indexOf('music.youtube.com') >= 0;
-                    if (!isWatch) return;
+                    if (userPaused || !isPlayableRoute()) return;
                     if (v.paused && !v.ended) {
                         var p = document.querySelector('#movie_player, .html5-video-player');
                         var isAd = p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'));
@@ -410,8 +428,8 @@ object AdBlockEngine {
                 }
 
                 v.addEventListener('pause', function() {
-                    // Track only genuine user pauses while visible & near-playing
-                    if (!document.hidden && !v.ended && v.currentTime > 0.25 && v.readyState >= 2) {
+                    // Only treat as manual user pause when genuinely paused mid-video while visible
+                    if (!document.hidden && !v.ended && v.currentTime > 0.35 && v.readyState >= 2) {
                         userPaused = true;
                     }
                 }, { passive: true });
@@ -421,6 +439,10 @@ object AdBlockEngine {
                 v.addEventListener('loadedmetadata', kickPlay, { passive: true });
                 v.addEventListener('loadeddata', kickPlay, { passive: true });
                 v.addEventListener('canplay', kickPlay, { passive: true });
+                v.addEventListener('waiting', function() {
+                    // Keep stream warm & ready without interrupting long 1-2h movie buffering
+                    if (!userPaused && v.preload !== 'auto') v.preload = 'auto';
+                }, { passive: true });
                 v.addEventListener('loadstart', function() {
                     if (v.currentSrc && v.currentSrc !== lastVideoSrc) {
                         lastVideoSrc = v.currentSrc;
@@ -436,10 +458,9 @@ object AdBlockEngine {
                     for (var i = 0; i < vids.length; i++) {
                         bindInstantPlay(vids[i]);
                     }
-                    // On watch pages, auto-click big cued play button instantly if stuck paused
-                    if (!userPaused && (location.pathname.indexOf('/watch') === 0 || h.indexOf('music.youtube.com') >= 0)) {
+                    if (!userPaused && isPlayableRoute() && vids.length > 0) {
                         var v = vids[0];
-                        if (v && v.paused && v.currentTime < 0.1 && !v.ended) {
+                        if (v && v.paused && v.currentTime < 0.15 && !v.ended) {
                             var bigBtn = document.querySelector('.ytp-large-play-button, button[aria-label="Play"], .player-control-play-pause-icon[aria-pressed="false"]');
                             if (bigBtn && bigBtn.offsetParent !== null) {
                                 try { bigBtn.click(); } catch (e) {}
@@ -450,51 +471,61 @@ object AdBlockEngine {
                 } catch (e) {}
             }
 
-            // Speculative touchstart pre-warm: starts fetching target video metadata 100-250ms BEFORE click finishes!
-            function warmTargetLink(ev) {
+            // ONLY reset pause & kick play on genuine short taps — NEVER flood document prefetches while scrolling!
+            document.addEventListener('touchstart', function(ev) {
+                var t = ev.touches && ev.touches[0];
+                if (t) { touchStartX = t.clientX; touchStartY = t.clientY; }
+            }, { passive: true, capture: true });
+
+            function onRealTap(ev) {
                 try {
                     var el = ev.target;
                     if (!el || !el.closest) return;
-                    var a = el.closest('a[href*="/watch?v="], a[href*="/shorts/"]');
+                    var a = el.closest('a[href*="/watch?v="], a[href*="/shorts/"], ytm-video-with-context-renderer, ytm-compact-video-renderer');
                     if (!a) return;
-                    var href = a.href;
-                    if (!href || prefetchedUrls[href]) return;
-                    prefetchedUrls[href] = 1;
-                    // Reset user pause whenever user taps a new video card!
+                    // User tapped a real video/movie card: reset pause state immediately so next video starts on frame 1!
                     userPaused = false;
-                    var head = document.head || document.documentElement;
-                    if (!head) return;
-                    var link = document.createElement('link');
-                    link.rel = 'prefetch';
-                    link.as = 'document';
-                    link.href = href;
-                    head.appendChild(link);
+                    setTimeout(scanAndKick, 30);
+                    setTimeout(scanAndKick, 180);
                 } catch (e) {}
             }
-            document.addEventListener('touchstart', warmTargetLink, { passive: true, capture: true });
-            document.addEventListener('pointerdown', warmTargetLink, { passive: true, capture: true });
+            document.addEventListener('touchend', function(ev) {
+                var t = ev.changedTouches && ev.changedTouches[0];
+                if (t) {
+                    var dx = Math.abs(t.clientX - touchStartX);
+                    var dy = Math.abs(t.clientY - touchStartY);
+                    if (dx > 12 || dy > 12) return; // Ignore scroll swipes!
+                }
+                onRealTap(ev);
+            }, { passive: true, capture: true });
+            document.addEventListener('click', onRealTap, { passive: true, capture: true });
 
             // Instant SPA route transition hooks
             function onNav() {
                 userPaused = false;
-                setTimeout(scanAndKick, 20);
-                setTimeout(scanAndKick, 120);
-                setTimeout(scanAndKick, 320);
+                setTimeout(scanAndKick, 15);
+                setTimeout(scanAndKick, 110);
+                setTimeout(scanAndKick, 300);
             }
             window.addEventListener('yt-navigate-start', function() { userPaused = false; }, true);
             window.addEventListener('yt-navigate-finish', onNav, true);
             window.addEventListener('popstate', onNav, true);
 
-            // Fast MutationObserver specifically watching for newly mounted <video> elements
+            // Lightweight observer: re-bind new <video> elements only when DOM actually adds video nodes
             try {
                 var moPending = false;
-                var mo = new MutationObserver(function() {
+                var mo = new MutationObserver(function(muts) {
                     if (moPending) return;
+                    var hasAdded = false;
+                    for (var i = 0; i < muts.length; i++) {
+                        if (muts[i].addedNodes && muts[i].addedNodes.length > 0) { hasAdded = true; break; }
+                    }
+                    if (!hasAdded) return;
                     moPending = true;
                     setTimeout(function() {
                         moPending = false;
                         scanAndKick();
-                    }, 40);
+                    }, 60);
                 });
                 var startObs = function() {
                     var root = document.body || document.documentElement;
@@ -649,10 +680,15 @@ object AdBlockEngine {
                                 if (res && res.ok) {
                                     return res.clone().json().then(function(data) {
                                         stripAdsObj(data);
+                                        var cleanHeaders = new Headers(res.headers);
+                                        // CRITICAL FIX: Remove stale compressed headers so Chromium never stalls/retries /player JSON!
+                                        cleanHeaders.delete('content-length');
+                                        cleanHeaders.delete('content-encoding');
+                                        cleanHeaders.set('content-type', 'application/json; charset=UTF-8');
                                         return new Response(JSON.stringify(data), {
                                             status: res.status,
                                             statusText: res.statusText,
-                                            headers: res.headers
+                                            headers: cleanHeaders
                                         });
                                     }).catch(function() { return res; });
                                 }
@@ -775,16 +811,28 @@ object AdBlockEngine {
                     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
                     else setTimeout(run, 100);
                 });
+                var attachedToPlayer = false;
                 var attach = function() {
-                    var target = document.querySelector('#movie_player, .html5-video-player') || document.body || document.documentElement;
-                    if (target) mo.observe(target, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+                    var player = document.querySelector('#movie_player, .html5-video-player');
+                    if (player && !attachedToPlayer) {
+                        attachedToPlayer = true;
+                        try { mo.disconnect(); } catch (e) {}
+                        // Watch ONLY player class changes (zero CPU jank during 2-hour movie captions/progress!)
+                        mo.observe(player, { attributes: true, attributeFilter: ['class'] });
+                        return;
+                    }
+                    if (!attachedToPlayer) {
+                        var root = document.body || document.documentElement;
+                        if (root) mo.observe(root, { childList: true, subtree: false });
+                        setTimeout(attach, 900);
+                    }
                 };
                 if (document.body || document.documentElement) attach();
                 else document.addEventListener('DOMContentLoaded', attach, { once: true });
             } catch (e) {}
 
             cleanYouTubeAds();
-            setInterval(cleanYouTubeAds, 1200);
+            setInterval(cleanYouTubeAds, 1400);
         })();
     """.trimIndent()
 
